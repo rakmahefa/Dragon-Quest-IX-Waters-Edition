@@ -11,9 +11,9 @@ usage() {
 Usage:
   build-desmume-water.sh --output DIR
 
-Builds a dedicated native DeSmuME 0.9.13 GTK2 binary with the Water debug-console
-memory map enabled. This is required because the upstream Linux GTK2 frontend
-does not expose the Windows-only --console-type option.
+Builds a dedicated native DeSmuME 0.9.13 GTK3 binary with the Water debug-console
+memory map enabled. The upstream GTK3 frontend does not expose a console-type
+setting, so the source is patched before the Meson build.
 USAGE
 }
 
@@ -27,15 +27,15 @@ while (($#)); do
 done
 
 [[ -n "$output" ]] || { usage >&2; exit 2; }
-for command_name in git autoreconf make pkg-config sdl2-config; do
+for command_name in git meson ninja pkg-config; do
   command -v "$command_name" >/dev/null 2>&1 || {
     echo "Required build command not found: $command_name" >&2
     exit 1
   }
 done
 
-if ! pkg-config --exists gtk+-2.0 glib-2.0 gthread-2.0; then
-  echo "GTK2, GLib and GThread development packages are required." >&2
+if ! pkg-config --atleast-version=3.24 gtk+-3.0; then
+  echo "GTK 3.24 or newer development files are required (gtk+-3.0)." >&2
   echo "Install the dependencies listed in linux/README.md and retry." >&2
   exit 1
 fi
@@ -50,6 +50,7 @@ trap cleanup EXIT
 
 source_dir="$tmp_root/source"
 stage_dir="$tmp_root/stage"
+build_dir="$tmp_root/build"
 
 echo "Fetching DeSmuME $RELEASE_TAG..."
 git clone --depth 1 --branch "$RELEASE_TAG" "$REPO_URL" "$source_dir"
@@ -64,11 +65,11 @@ fi
 patch_file="$SCRIPT_DIR/desmume-water-debug-console.patch"
 git -C "$source_dir" apply --check "$patch_file"
 git -C "$source_dir" apply "$patch_file"
-grep -Fq 'CommonSettings.DebugConsole = true;' \
-  "$source_dir/desmume/src/frontend/posix/gtk2/main.cpp" || {
-    echo "Water debug-console activation patch was not applied." >&2
-    exit 1
-  }
+gtk_main="$source_dir/desmume/src/frontend/posix/gtk/main.cpp"
+grep -Fq 'CommonSettings.DebugConsole = true;' "$gtk_main" || {
+  echo "Water debug-console activation patch was not applied to the GTK3 frontend." >&2
+  exit 1
+}
 
 jobs="${WATERS_BUILD_JOBS:-}"
 if [[ -z "$jobs" ]]; then
@@ -80,35 +81,38 @@ fi
 }
 
 posix_dir="$source_dir/desmume/src/frontend/posix"
-echo "Generating DeSmuME GTK2 build files..."
-(
-  cd "$posix_dir"
-  ./autogen.sh
-  ./configure --prefix="$stage_dir"
-)
+echo "Configuring DeSmuME GTK3 with Meson..."
+meson setup "$build_dir" "$posix_dir" \
+  --prefix "$stage_dir" \
+  -Dfrontend-gtk=true \
+  -Dfrontend-cli=false
 
-echo "Compiling DeSmuME GTK2..."
-make -C "$posix_dir" -j "$jobs"
+echo "Compiling DeSmuME GTK3..."
+meson compile -C "$build_dir" -j "$jobs"
 echo "Installing into the temporary staging directory..."
-make -C "$posix_dir" install
+meson install -C "$build_dir"
 
 [[ -x "$stage_dir/bin/desmume" ]] || {
-  echo "DeSmuME GTK2 build did not install $stage_dir/bin/desmume." >&2
+  echo "DeSmuME GTK3 build did not install $stage_dir/bin/desmume." >&2
   exit 1
 }
 mv -- "$stage_dir/bin/desmume" "$stage_dir/bin/desmume-water"
 
-desktop_file="$stage_dir/share/applications/desmume.desktop"
+desktop_file="$stage_dir/share/applications/org.desmume.DeSmuME.desktop"
 if [[ -f "$desktop_file" ]]; then
-  sed -i 's/^Exec=desmume\([[:space:]]\|$\)/Exec=desmume-water\1/' "$desktop_file"
+  sed -i \
+    -e 's/^TryExec=desmume$/TryExec=desmume-water/' \
+    -e 's/^Exec=desmume$/Exec=desmume-water/' \
+    "$desktop_file"
 fi
 
 cat > "$stage_dir/BUILD-DESMUME-INFO.txt" <<INFO
 Water's Edition dedicated DeSmuME Linux build
 Upstream tag: $RELEASE_TAG
 Upstream commit: $PINNED_COMMIT
-Frontend: native GTK2
-Debug console: enabled in the GTK2 startup path
+Frontend: native GTK3 (Meson)
+Minimum GTK version: 3.24
+Debug console: enabled in the GTK3 startup path
 3D renderer default: internal software rasterizer
 JIT default: disabled
 Source patch: linux/desmume-water-debug-console.patch
@@ -120,3 +124,4 @@ rm -rf -- "$tmp_root"
 
 printf 'Built dedicated DeSmuME in: %s\n' "$output"
 printf 'Pass this directory to setup-desmume.sh with --emulator-build.\n'
+USAGE
