@@ -53,6 +53,8 @@ jobs:
           node-version: "20"
 
       - name: Build the browser-local ROM patcher
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
         run: python scripts/build_rom_patcher.py
 
       - name: Install xdelta3 for a synthetic format test
