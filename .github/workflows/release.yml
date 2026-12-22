@@ -115,6 +115,8 @@ jobs:
       - name: Build release-only site and Linux toolkit archives
         env:
           RELEASE_TAG: ${{ inputs.tag }}
+          PATCH_PATH: ${{ steps.verify_patch.outputs.patch_path }}
+          PATCH_NAME: ${{ steps.verify_patch.outputs.patch_name }}
         run: |
           set -Eeuo pipefail
           mkdir -p dist
@@ -125,8 +127,8 @@ jobs:
 
           {
             (
-              cd "$(dirname "${{ steps.verify_patch.outputs.patch_path }}")"
-              sha256sum -- "${{ steps.verify_patch.outputs.patch_name }}"
+              cd "$(dirname "$PATCH_PATH")"
+              sha256sum -- "$PATCH_NAME"
             )
             (
               cd dist
