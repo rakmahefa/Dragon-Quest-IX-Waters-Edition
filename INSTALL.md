@@ -6,7 +6,7 @@
 
 **Windows x64 · [Download the setup assistant](https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/Waters-Edition-Setup-v0.11.4.html)**
 
-**Linux · initial support (DeSmuME and dedicated melonDS build)** — The first Linux preparation and launcher scripts are available in the [Linux setup guide](linux/README.md). This path requires a native DeSmuME 0.9.13 installation and `xdelta3`. It is a preliminary port, not yet a replacement for the Windows setup assistant.
+**Linux · initial support (DeSmuME and dedicated melonDS build)** — The Linux preparation scripts and launchers are available in the [Linux setup guide](linux/README.md). DeSmuME users can optionally import an existing `.dsv` save into an isolated XDG profile. This path requires a native DeSmuME 0.9.13 installation and `xdelta3`. It is a preliminary port, not yet a replacement for the Windows setup assistant.
 
 **Linux melonDS · dedicated Water 8 MiB build** — A source-build script compiles a pinned melonDS 1.1 revision with the DS main-RAM mask extended to 8 MiB and JIT disabled at compile time. Use the [Linux build and installation guide](linux/README.md). Do not use the stock upstream Linux binary with Water.nds; it retains the standard 4 MiB DS memory mask. The source patch and build recipe are included in this repository.
 
@@ -50,7 +50,7 @@ Download the [xdelta and SHA256SUMS.txt](https://github.com/Water130/Dragon-Ques
 
 **Windows x64 · [Télécharger l’assistant](https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/Waters-Edition-Setup-v0.11.4.html)**
 
-**Linux · prise en charge initiale (DeSmuME et compilation melonDS dédiée)** — Les premiers scripts de préparation et de lancement Linux sont disponibles dans le [guide Linux](linux/README.md). Cette méthode nécessite une installation native de DeSmuME 0.9.13 et `xdelta3`. Il s’agit d’un portage préliminaire, pas encore d’un remplacement de l’assistant Windows.
+**Linux · prise en charge initiale (DeSmuME et compilation melonDS dédiée)** — Les scripts de préparation et les lanceurs Linux sont décrits dans le [guide Linux](linux/README.md). Pour DeSmuME, tu peux importer une sauvegarde `.dsv` existante dans un profil XDG isolé. Cette méthode nécessite une installation native de DeSmuME 0.9.13 et `xdelta3`. Il s’agit d’un portage préliminaire, pas encore d’un remplacement de l’assistant Windows.
 
 **melonDS sous Linux · compilation Water 8 Mio dédiée** — Un script compile une révision figée de melonDS 1.1 avec un masque de mémoire principale DS étendu à 8 Mio et le JIT désactivé à la compilation. Consulte le [guide de compilation et d’installation Linux](linux/README.md). N’utilise pas le binaire Linux standard de melonDS avec Water.nds : il conserve la mémoire DS standard de 4 Mio. Le correctif source et la procédure de compilation sont inclus dans ce dépôt.
 
