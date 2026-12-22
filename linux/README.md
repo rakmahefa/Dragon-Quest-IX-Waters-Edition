@@ -1,29 +1,42 @@
 # Linux setup
 
-This Linux port has separate paths for the two emulators. It does not use the Windows HTML setup assistant.
+This Linux port has separate native build paths for DeSmuME and melonDS. It does not use the Windows HTML setup assistant.
 
-## DeSmuME 0.9.13
+## DeSmuME 0.9.13 — dedicated Water build
 
-Install a native Linux build of DeSmuME 0.9.13 (or a compatible build whose command-line help includes the options below) and xdelta3. On Debian/Ubuntu:
+The stock Linux GTK2 frontend of DeSmuME 0.9.13 does not accept the Windows --console-type option and does not expose a DebugConsole setting in its GTK2 config file. Water's Edition therefore needs the dedicated binary built by this repository. Do not point the launcher at the distribution's standard desmume executable.
+
+### Build dependencies
+
+On Debian/Ubuntu, install the native compiler and GTK2/SDL development dependencies:
 
 ~~~sh
-sudo apt install desmume xdelta3
-desmume --help
+sudo apt update
+sudo apt install build-essential autoconf automake libtool pkg-config \
+  libgtk2.0-dev libglib2.0-dev libsdl2-dev libpcap-dev zlib1g-dev \
+  libx11-dev libgl1-mesa-dev libglu1-mesa-dev
 ~~~
 
-The build must accept --console-type DEBUG and --3d-render SW. The first selects DeSmuME's debug-console profile; the second selects the software 3D renderer. The launcher intentionally does not pass --jit-enable, so JIT remains disabled.
+Build the dedicated DeSmuME executable:
 
-Prepare Water.nds from your own clean European YDQP revision 0 dump and the published xdelta patch:
+~~~sh
+./linux/build-desmume-water.sh --output "$HOME/Build/DeSmuME-Water"
+~~~
+
+This fetches the pinned DeSmuME 0.9.13 source, applies a small GTK2 startup patch that enables the debug-console memory map, and builds the native GTK2 frontend. The dedicated binary uses the software rasterizer and interpreter by default.
+
+### Prepare and launch Water's Edition
 
 ~~~sh
 ./linux/setup-desmume.sh \
   --rom /path/to/clean.nds \
   --patch /path/to/DQIX-Waters-Edition-v0.11.4.xdelta \
+  --emulator-build "$HOME/Build/DeSmuME-Water" \
   --save /path/to/Water.dsv \
   --output "$HOME/Games/Waters-Edition-DeSmuME"
 ~~~
 
-The `--save` argument is optional. It imports an existing DeSmuME `.dsv` save as `Water.dsv` into the isolated profile at `.profile/desmume/config/desmume/`. This matches DeSmuME 0.9.13's Linux XDG configuration path; the source save is left untouched. Leave the option out for a new game.
+The --save argument is optional. It imports an existing DeSmuME .dsv save as Water.dsv into the isolated XDG profile. Leave it out for a new game.
 
 Launch:
 
@@ -31,16 +44,17 @@ Launch:
 "$HOME/Games/Waters-Edition-DeSmuME/launch-desmume.sh"
 ~~~
 
-This installation redirects HOME and XDG_CONFIG_HOME/DATA_HOME/CACHE_HOME to a per-game profile. DeSmuME's Linux configuration, battery saves and savestates therefore remain separate from the user's normal profile. Flatpak is not handled by this launcher because its filesystem sandbox requires a separate wrapper and test pass.
+The game folder includes the dedicated DeSmuME executable. Its config, battery saves and savestates remain separate from the user's normal profile. The launcher creates a per-game configuration with JIT disabled and the internal software 3D renderer selected. Flatpak is not handled by this initial port.
 
 ## melonDS 1.1 — dedicated Water 8 MiB build
 
 Do not use the stock upstream Linux melonDS binary with Water.nds. The standard DS memory mask is 4 MiB. This repository provides a source-build path that creates a dedicated Water-compatible binary:
 
-- Pins upstream melonDS 1.1 to commit 068ef39083b4983819ee4ee25c748ff4be59f049.
+- Pins the official upstream melonDS 1.1 tag to commit b86390e4428bf38ce4c1ce0e9ca446d6d25955e8.
 - Applies linux/melonds-water-8mib.patch to change the DS main-RAM mask from 4 MiB to 8 MiB. It does not switch the machine into DSi mode.
 - Verifies that the source still allocates 16 MiB of backing RAM and that ARM7's memory classifier recognises the second 8 MiB window.
 - Compiles with ENABLE_JIT=OFF, so JIT cannot be enabled accidentally.
+- Configures CMAKE_INSTALL_PREFIX at build time so the upstream absolute Linux install destinations land in the staging directory.
 - Creates a portable directory beside the executable with DS mode and software rendering selected.
 
 ### Build dependencies
@@ -54,7 +68,7 @@ sudo apt install cmake extra-cmake-modules libcurl4-gnutls-dev libpcap0.8-dev \
   qt6-base-dev qt6-base-private-dev qtmultimedia6-dev qt6-svg-dev
 ~~~
 
-For Ubuntu 22.04, Fedora, Arch Linux or Qt 5, use the package list in the upstream [melonDS 1.1 BUILD.md](https://github.com/melonDS-emu/melonDS/blob/1.1/BUILD.md). The build script does not install system dependencies or change system configuration.
+For Ubuntu 22.04, Fedora, Arch Linux or Qt 5, use the package list in the upstream melonDS 1.1 BUILD.md. The build script does not install system dependencies or change system configuration.
 
 ### Build and prepare the game
 
@@ -91,6 +105,6 @@ Run the local shell checks:
 ./linux/tests/run.sh
 ~~~
 
-The DeSmuME and melonDS launcher tests use fake emulator executables. The setup tests mock xdelta3 and sha256sum and verify output hashes, save handling, no-overwrite behavior and that private source inputs are not copied. The melonDS patch test applies the source patch to a small fixture matching the pinned upstream code.
+The launcher tests use fake emulator executables. The setup tests mock xdelta3 and SHA-256 tools and verify output hashes, save handling, no-overwrite behaviour and that private source inputs are not copied. The two source patches are applied to fixtures matching their pinned upstream contexts. The build orchestration tests mock Git, configure/CMake and make; they verify source pinning, patch application, install-prefix wiring and staging, but they do not replace a real upstream build.
 
-These tests do not replace a full melonDS Qt/SDL compile or an in-game play test. The build script performs a pinned-source check and validates the memory-map assumptions before compiling; the full GUI build still needs to be run on a Linux host with the dependencies above.
+A full DeSmuME and melonDS GUI compile plus an in-game test still needs to be performed on a Linux host with the development dependencies installed.
