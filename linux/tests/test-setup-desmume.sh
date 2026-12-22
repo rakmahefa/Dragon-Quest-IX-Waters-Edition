@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin" "$TMP/emulator-build/bin"
@@ -9,14 +9,14 @@ mkdir -p "$TMP/bin" "$TMP/emulator-build/bin"
 cat > "$TMP/bin/xdelta3" <<'XDELTA'
 #!/usr/bin/env bash
 set -Eeuo pipefail
-output="\${@: -1}"
+output="${@: -1}"
 printf 'mock patched rom' > "$output"
 XDELTA
 
 cat > "$TMP/bin/sha256sum" <<'SHA256'
 #!/usr/bin/env bash
 set -Eeuo pipefail
-file="\${@: -1}"
+file="${@: -1}"
 case "$(basename -- "$file")" in
   clean.nds) digest="f305494b1059b2bea0b253777f660018b4cc5e74c43ac422732de6bbe7a63b1f" ;;
   patch.xdelta) digest="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ;;
