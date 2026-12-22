@@ -191,7 +191,7 @@ export default function PatchForm() {
           return
         }
         try {
-          const chunk = new Uint8Array(data.bytes)
+          const chunk = data.bytes instanceof Uint8Array ? data.bytes : new Uint8Array(data.bytes)
           outputHash.update(chunk)
           bytesWritten += chunk.byteLength
           setOutputMiB(Math.round((bytesWritten / (1024 * 1024)) * 10) / 10)
