@@ -1,0 +1,157 @@
+name: Water Linux emulator builds
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: water-emulators-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-desmume:
+    name: DeSmuME Water GTK3 / Linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      WATERS_BUILD_JOBS: "2"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install DeSmuME build and smoke-test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential git meson ninja-build pkg-config gettext intltool \
+            libgtk-3-dev libglib2.0-dev libsdl2-dev libpcap-dev zlib1g-dev \
+            libx11-dev libgl1-mesa-dev libglu1-mesa-dev xvfb xauth file binutils
+
+      - name: Build the pinned Water GTK3 emulator
+        run: |
+          linux/build-desmume-water.sh --output "$RUNNER_TEMP/DeSmuME-Water"
+
+      - name: Verify executable, dependencies and headless startup
+        run: |
+          set -Eeuo pipefail
+          binary="$RUNNER_TEMP/DeSmuME-Water/bin/desmume-water"
+          test -x "$binary"
+          readelf -h "$binary" | grep -E 'Machine:.*(X86-64|Advanced Micro Devices X86-64)'
+          ldd "$binary" | tee "$RUNNER_TEMP/desmume-ldd.txt"
+          if grep -Fq 'not found' "$RUNNER_TEMP/desmume-ldd.txt"; then
+            echo "DeSmuME has unresolved shared-library dependencies." >&2
+            exit 1
+          fi
+          set +e
+          xvfb-run -a timeout --signal=TERM --kill-after=3s 10s "$binary" \
+            >"$RUNNER_TEMP/desmume-smoke.log" 2>&1
+          status=$?
+          set -e
+          if [[ "$status" -ne 0 && "$status" -ne 124 && "$status" -ne 137 ]]; then
+            cat "$RUNNER_TEMP/desmume-smoke.log" >&2
+            echo "DeSmuME did not survive the headless startup smoke test (exit $status)." >&2
+            exit "$status"
+          fi
+
+      - name: Package DeSmuME Water x86_64
+        env:
+          PACKAGE_SHA: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dist
+          archive="waters-edition-desmume-0.9.13-gtk3-linux-x86_64-${PACKAGE_SHA}.tar.gz"
+          tar -czf "dist/${archive}" -C "$RUNNER_TEMP/DeSmuME-Water" .
+          tar -tzf "dist/${archive}" | grep -Fq 'licenses/DeSmuME-GPL-2.0-or-later.txt'
+          if tar -tzf "dist/${archive}" | grep -Ei '\.(nds|dsv|sav|savestate|state|dst|ml[0-9])$'; then
+            echo "Refusing to package game data in the DeSmuME artifact." >&2
+            exit 1
+          fi
+          (cd dist && sha256sum "$archive" > SHA256SUMS.txt)
+
+      - name: Upload DeSmuME build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: waters-edition-desmume-linux-x86_64-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  build-melonds:
+    name: melonDS Water 8 MiB / Linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      WATERS_BUILD_JOBS: "2"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install melonDS build and smoke-test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential git cmake ninja-build extra-cmake-modules pkg-config \
+            libcurl4-gnutls-dev libpcap0.8-dev libsdl2-dev libarchive-dev \
+            libenet-dev libzstd-dev libfaad-dev qt6-base-dev qt6-base-private-dev \
+            qtmultimedia6-dev qt6-svg-dev xvfb xauth file binutils
+
+      - name: Build the pinned Water 8 MiB emulator
+        run: |
+          linux/build-melonds-water.sh --output "$RUNNER_TEMP/melonDS-Water"
+
+      - name: Verify executable, dependencies and headless startup
+        env:
+          QT_LOGGING_RULES: "*.debug=false"
+        run: |
+          set -Eeuo pipefail
+          binary="$RUNNER_TEMP/melonDS-Water/bin/melonDS-water"
+          test -x "$binary"
+          readelf -h "$binary" | grep -E 'Machine:.*(X86-64|Advanced Micro Devices X86-64)'
+          ldd "$binary" | tee "$RUNNER_TEMP/melonds-ldd.txt"
+          if grep -Fq 'not found' "$RUNNER_TEMP/melonds-ldd.txt"; then
+            echo "melonDS has unresolved shared-library dependencies." >&2
+            exit 1
+          fi
+          set +e
+          xvfb-run -a timeout --signal=TERM --kill-after=3s 10s "$binary" \
+            >"$RUNNER_TEMP/melonds-smoke.log" 2>&1
+          status=$?
+          set -e
+          if [[ "$status" -ne 0 && "$status" -ne 124 && "$status" -ne 137 ]]; then
+            cat "$RUNNER_TEMP/melonds-smoke.log" >&2
+            echo "melonDS did not survive the headless startup smoke test (exit $status)." >&2
+            exit "$status"
+          fi
+
+      - name: Package melonDS Water 8 MiB x86_64
+        env:
+          PACKAGE_SHA: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dist
+          archive="waters-edition-melonds-1.1-8mib-linux-x86_64-${PACKAGE_SHA}.tar.gz"
+          tar -czf "dist/${archive}" -C "$RUNNER_TEMP/melonDS-Water" .
+          tar -tzf "dist/${archive}" | grep -Fq 'licenses/melonDS-GPL-3.0-or-later.txt'
+          if tar -tzf "dist/${archive}" | grep -Ei '\.(nds|dsv|sav|savestate|state|dst|ml[0-9])$'; then
+            echo "Refusing to package game data in the melonDS artifact." >&2
+            exit 1
+          fi
+          (cd dist && sha256sum "$archive" > SHA256SUMS.txt)
+
+      - name: Upload melonDS build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: waters-edition-melonds-linux-x86_64-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
