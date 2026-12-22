@@ -93,6 +93,13 @@ install -m 0755 "$SCRIPT_DIR/launch-desmume.sh" "$tmp_dir/launch-desmume.sh"
 if [[ -f "$emulator_build/BUILD-DESMUME-INFO.txt" ]]; then
   install -m 0644 "$emulator_build/BUILD-DESMUME-INFO.txt" "$tmp_dir/BUILD-DESMUME-INFO.txt"
 fi
+if [[ -f "$emulator_build/SOURCE-PROVENANCE.txt" ]]; then
+  install -m 0644 "$emulator_build/SOURCE-PROVENANCE.txt" "$tmp_dir/SOURCE-PROVENANCE.txt"
+fi
+if [[ -d "$emulator_build/licenses" ]]; then
+  mkdir -p "$tmp_dir/licenses"
+  cp -a "$emulator_build/licenses/." "$tmp_dir/licenses/"
+fi
 cat > "$tmp_dir/BUILD-INFO.txt" <<INFO
 Water's Edition Linux setup
 Patched game SHA-256: $actual_output_sha256
