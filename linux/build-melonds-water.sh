@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_URL="https://github.com/melonDS-emu/melonDS.git"
 RELEASE_TAG="1.1"
 PINNED_COMMIT="b86390e4428bf38ce4c1ce0e9ca446d6d25955e8"
@@ -73,7 +73,7 @@ grep -Fq 'case 0x02800000:' "$source_dir/src/ARMJIT_Memory.cpp" || {
   exit 1
 }
 
-jobs="\${WATERS_BUILD_JOBS:-}"
+jobs="${WATERS_BUILD_JOBS:-}"
 if [[ -z "$jobs" ]]; then
   jobs="$(getconf _NPROCESSORS_ONLN 2>/dev/null || printf '2')"
 fi
