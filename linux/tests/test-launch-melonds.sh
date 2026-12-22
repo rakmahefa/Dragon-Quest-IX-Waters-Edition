@@ -13,10 +13,10 @@ chmod +x "$TMP/package/bin/melonDS-water"
 printf '[Emu]\nConsoleType = 0\n[3D]\nRenderer = 0\n' > "$TMP/package/bin/portable/melonDS.toml"
 printf 'test-rom' > "$TMP/package/Water.nds"
 
-WATERS_TEST_ARGS="$TMP/args" "$ROOT/launch-melonds.sh" -- 2>/dev/null && {
-  echo "Launcher should not treat -- as a game." >&2
+if WATERS_TEST_ARGS="$TMP/args" "$ROOT/launch-melonds.sh" "$TMP/package/missing.nds" >/dev/null 2>&1; then
+  echo "Launcher should reject a missing ROM path." >&2
   exit 1
-} || true
+fi
 WATERS_TEST_ARGS="$TMP/args" "$ROOT/launch-melonds.sh" "$TMP/package/Water.nds"
 mapfile -t args < "$TMP/args"
 [[ "${#args[@]}" == "1" && "${args[0]}" == "$TMP/package/Water.nds" ]] || {
