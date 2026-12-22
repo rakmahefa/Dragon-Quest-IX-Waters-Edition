@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/fake-bin" "$TMP/fixtures"
@@ -22,7 +22,7 @@ cat > "$TMP/fake-bin/git" <<'FAKEGIT'
 #!/usr/bin/env bash
 set -Eeuo pipefail
 if [[ "$1" == "clone" ]]; then
-  dest="\${@: -1}"
+  dest="${@: -1}"
   mkdir -p "$dest/desmume/src/frontend/posix/gtk2"
   /usr/bin/git -C "$dest" init -q
   cp "$FAKE_FIXTURE_DIR/main.cpp" "$dest/desmume/src/frontend/posix/gtk2/main.cpp"
@@ -35,7 +35,7 @@ AUTOGEN
 set -Eeuo pipefail
 for arg in "$@"; do
   case "$arg" in
-    --prefix=*) printf '%s\n' "\${arg#--prefix=}" > "$FAKE_PREFIX_FILE" ;;
+    --prefix=*) printf '%s\n' "${arg#--prefix=}" > "$FAKE_PREFIX_FILE" ;;
   esac
 done
 grep -Fq 'CommonSettings.DebugConsole = true;' gtk2/main.cpp || {
