@@ -78,8 +78,8 @@ jobs:
             exit 1
           }
           patch_name="$(jq -r '.assets[0].name' <<<"${release_json}")"
-          [[ "${patch_name}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*.xdelta$ ]] || {
-            echo "The release asset name must be a simple .xdelta filename." >&2
+          [[ "${patch_name}" == "waters-edition.xdelta" ]] || {
+            echo "Name the single locally verified patch asset exactly waters-edition.xdelta." >&2
             exit 1
           }
 
