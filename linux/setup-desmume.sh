@@ -98,7 +98,7 @@ Water's Edition Linux setup
 Patched game SHA-256: $actual_output_sha256
 Patch SHA-256: $(sha256sum -- "$patch" | awk '{print $1}')
 Original clean ROM SHA-256: $actual_rom_sha256
-Emulator: dedicated Water DeSmuME GTK2 source build
+Emulator: dedicated Water DeSmuME GTK3 source build
 Imported save: $([[ -n "$save" ]] && printf 'yes' || printf 'no')
 INFO
 if [[ -n "$save" ]]; then
