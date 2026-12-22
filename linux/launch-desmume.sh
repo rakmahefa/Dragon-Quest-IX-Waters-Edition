@@ -23,7 +23,7 @@ profile_dir="${WATERS_PROFILE_DIR:-$SCRIPT_DIR/.profile/desmume}"
 mkdir -p -- "$profile_dir/home" "$profile_dir/config" "$profile_dir/data" "$profile_dir/cache"
 mkdir -p -- "$profile_dir/config/desmume"
 
-# GTK2 DeSmuME reads config.cfg from XDG_CONFIG_HOME/desmume.
+# GTK3 DeSmuME reads config.cfg from XDG_CONFIG_HOME/desmume.
 # Keep the software rasterizer and interpreter explicit in this isolated profile.
 config_file="$profile_dir/config/desmume/config.cfg"
 if [[ ! -f "$config_file" ]]; then
@@ -42,5 +42,5 @@ export XDG_CONFIG_HOME="$profile_dir/config"
 export XDG_DATA_HOME="$profile_dir/data"
 export XDG_CACHE_HOME="$profile_dir/cache"
 
-# Debug console is enabled in the dedicated DeSmuME GTK2 build itself.
+# Debug console is enabled in the dedicated DeSmuME GTK3 build itself.
 exec "$EMULATOR" "$GAME_FILE"
