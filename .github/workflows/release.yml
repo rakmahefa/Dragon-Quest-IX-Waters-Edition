@@ -25,19 +25,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Check out the tagged source
+      - name: Check out the trusted workflow source
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag }}
+          ref: main
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Verify the draft release and prebuilt patch
+      - name: Verify tag ancestry, draft release and prebuilt patch
         id: verify_patch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,7 +44,7 @@ jobs:
             echo "Run this workflow from the main branch." >&2
             exit 1
           }
-          [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+          [[ "${RELEASE_TAG}" =~ ^v[0-9]+.[0-9]+.[0-9]+$ ]] || {
             echo "Tag must use vX.Y.Z." >&2
             exit 1
           }
@@ -57,8 +52,11 @@ jobs:
             echo "patch_sha256 must contain exactly 64 hexadecimal characters." >&2
             exit 1
           }
-          [[ "$(git describe --tags --exact-match HEAD)" == "${RELEASE_TAG}" ]] || {
-            echo "Checkout does not match the requested version tag." >&2
+
+          git fetch origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          tag_commit="$(git rev-parse "${RELEASE_TAG}^{commit}")"
+          git merge-base --is-ancestor "${tag_commit}" "${GITHUB_SHA}" || {
+            echo "The requested tag must point to a commit already contained in main." >&2
             exit 1
           }
 
@@ -68,29 +66,25 @@ jobs:
             exit 1
           }
 
-          forbidden_assets="$(jq -r '.assets[].name | select(test("\\.(nds|dsv|sav|savestate|state|dst|ml[0-9])$"; "i"))' <<<"${release_json}")"
-          [[ -z "${forbidden_assets}" ]] || {
-            echo "Refusing to publish a release containing ROM/save/state assets:" >&2
-            printf '%s\n' "${forbidden_assets}" >&2
+          asset_count="$(jq '.assets | length' <<<"${release_json}")"
+          [[ "${asset_count}" == "1" ]] || {
+            echo "The draft release must contain only one prebuilt .xdelta asset." >&2
             exit 1
           }
-
-          patch_count="$(jq '[.assets[] | select(.name | endswith(".xdelta"))] | length' <<<"${release_json}")"
-          [[ "${patch_count}" == "1" ]] || {
-            echo "The draft release must contain exactly one prebuilt .xdelta patch." >&2
+          patch_name="$(jq -r '.assets[0].name' <<<"${release_json}")"
+          [[ "${patch_name}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*.xdelta$ ]] || {
+            echo "The release asset name must be a simple .xdelta filename." >&2
             exit 1
           }
 
           patch_dir="${RUNNER_TEMP}/verified-patch"
           mkdir -p "${patch_dir}"
-          gh release download "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --pattern '*.xdelta' --dir "${patch_dir}"
-          mapfile -t patch_files < <(find "${patch_dir}" -maxdepth 1 -type f -name '*.xdelta' -print)
-          [[ "${#patch_files[@]}" -eq 1 ]] || {
-            echo "Expected exactly one downloaded .xdelta asset." >&2
+          gh release download "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --pattern "${patch_name}" --dir "${patch_dir}"
+          patch_path="${patch_dir}/${patch_name}"
+          [[ -f "${patch_path}" ]] || {
+            echo "The expected release patch was not downloaded." >&2
             exit 1
           }
-          patch_path="${patch_files[0]}"
-          patch_name="$(basename "${patch_path}")"
           actual_sha256="$(sha256sum -- "${patch_path}" | awk '{print $1}')"
           [[ "${actual_sha256}" == "${EXPECTED_PATCH_SHA256,,}" ]] || {
             echo "Patch SHA-256 does not match the locally supplied value." >&2
@@ -108,33 +102,36 @@ jobs:
           print(f"Verified patch container: {patch.name}")
           PY
 
-          echo "patch_path=${patch_path}" >> "${GITHUB_OUTPUT}"
+          echo "tag_commit=${tag_commit}" >> "${GITHUB_OUTPUT}"
           echo "patch_name=${patch_name}" >> "${GITHUB_OUTPUT}"
           echo "release_id=$(jq -r '.id' <<<"${release_json}")" >> "${GITHUB_OUTPUT}"
 
-      - name: Build release-only site and Linux toolkit archives
+      - name: Package files from the tag without executing tag code
         env:
           RELEASE_TAG: ${{ inputs.tag }}
-          PATCH_PATH: ${{ steps.verify_patch.outputs.patch_path }}
+          TAG_COMMIT: ${{ steps.verify_patch.outputs.tag_commit }}
           PATCH_NAME: ${{ steps.verify_patch.outputs.patch_name }}
         run: |
           set -Eeuo pipefail
-          mkdir -p dist
+          tag_source="${RUNNER_TEMP}/tag-source"
+          patch_dir="${RUNNER_TEMP}/verified-patch"
+          mkdir -p "${tag_source}" dist
+
+          git archive --format=tar "${TAG_COMMIT}" docs media linux | tar -xf - -C "${tag_source}"
+
           site_archive="waters-edition-${RELEASE_TAG}-site.tar.gz"
           linux_archive="waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"
-          tar -czf "dist/${site_archive}" -C "${GITHUB_WORKSPACE}" docs media
-          tar -czf "dist/${linux_archive}" -C "${GITHUB_WORKSPACE}" linux
+          tar -czf "dist/${site_archive}" -C "${tag_source}" docs media
+          tar -czf "dist/${linux_archive}" -C "${tag_source}" linux
 
-          {
-            (
-              cd "$(dirname "$PATCH_PATH")"
-              sha256sum -- "$PATCH_NAME"
-            )
-            (
-              cd dist
-              sha256sum -- "${site_archive}" "${linux_archive}"
-            )
-          } > dist/SHA256SUMS.txt
+          (
+            cd "${patch_dir}"
+            sha256sum -- "${PATCH_NAME}"
+          ) > dist/SHA256SUMS.txt
+          (
+            cd dist
+            sha256sum -- "${site_archive}" "${linux_archive}"
+          ) >> dist/SHA256SUMS.txt
 
       - name: Upload without replacing existing release assets
         env:
@@ -155,11 +152,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
+          TAG_COMMIT: ${{ steps.verify_patch.outputs.tag_commit }}
           RELEASE_ID: ${{ steps.verify_patch.outputs.release_id }}
         run: |
           set -Eeuo pipefail
+          changelog_file="${RUNNER_TEMP}/CHANGELOG.md"
           notes_file="${RUNNER_TEMP}/release-notes.md"
-          if ! python scripts/extract_release_notes.py "${RELEASE_TAG}" > "${notes_file}"; then
+          git show "${TAG_COMMIT}:CHANGELOG.md" > "${changelog_file}"
+          if ! python scripts/extract_release_notes.py "${RELEASE_TAG}" "${changelog_file}" > "${notes_file}"; then
             gh api --method POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes"               -f tag_name="${RELEASE_TAG}"               --jq '.body' > "${notes_file}"
           fi
           [[ -s "${notes_file}" ]] || {
