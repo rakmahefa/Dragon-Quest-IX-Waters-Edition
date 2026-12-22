@@ -2,20 +2,22 @@
 
 This Linux port has separate native build paths for DeSmuME and melonDS. It does not use the Windows HTML setup assistant.
 
-## DeSmuME 0.9.13 — dedicated Water build
+## DeSmuME 0.9.13 — dedicated Water GTK3 build
 
-The stock Linux GTK2 frontend of DeSmuME 0.9.13 does not accept the Windows --console-type option and does not expose a DebugConsole setting in its GTK2 config file. Water's Edition therefore needs the dedicated binary built by this repository. Do not point the launcher at the distribution's standard desmume executable.
+The pinned DeSmuME 0.9.13 source already includes a native GTK3 frontend. The Water build uses that frontend and Meson; it does not require GTK2 or the old Autotools build path. Water's Edition needs DeSmuME's debug-console memory map (8 MiB), so the build applies a small patch to the GTK3 startup code. Do not point the launcher at the distribution's standard desmume executable.
 
 ### Build dependencies
 
-On Debian/Ubuntu, install the native compiler and GTK2/SDL development dependencies:
+On Debian/Ubuntu, install the native compiler and GTK3/SDL development dependencies:
 
 ~~~sh
 sudo apt update
-sudo apt install build-essential autoconf automake libtool pkg-config \
-  libgtk2.0-dev libglib2.0-dev libsdl2-dev libpcap-dev zlib1g-dev \
+sudo apt install build-essential git meson ninja-build pkg-config \
+  libgtk-3-dev libglib2.0-dev libsdl2-dev libpcap-dev zlib1g-dev \
   libx11-dev libgl1-mesa-dev libglu1-mesa-dev
 ~~~
+
+The GTK3 frontend requires GTK 3.24 or newer.
 
 Build the dedicated DeSmuME executable:
 
@@ -23,11 +25,11 @@ Build the dedicated DeSmuME executable:
 ./linux/build-desmume-water.sh --output "$HOME/Build/DeSmuME-Water"
 ~~~
 
-This fetches the pinned DeSmuME 0.9.13 source, applies a small GTK2 startup patch that enables the debug-console memory map, and builds the native GTK2 frontend. The dedicated binary uses the software rasterizer and interpreter by default.
+This fetches the pinned DeSmuME 0.9.13 source, enables the debug-console memory map in the GTK3 startup path, and builds the native GTK3 frontend with Meson. The dedicated binary uses the internal software rasterizer and interpreter by default.
 
 ### Prepare and launch Water's Edition
 
-~~~sh
+~~~
 ./linux/setup-desmume.sh \
   --rom /path/to/clean.nds \
   --patch /path/to/DQIX-Waters-Edition-v0.11.4.xdelta \
@@ -40,11 +42,11 @@ The --save argument is optional. It imports an existing DeSmuME .dsv save as Wat
 
 Launch:
 
-~~~sh
+~~~
 "$HOME/Games/Waters-Edition-DeSmuME/launch-desmume.sh"
 ~~~
 
-The game folder includes the dedicated DeSmuME executable. Its config, battery saves and savestates remain separate from the user's normal profile. The launcher creates a per-game configuration with JIT disabled and the internal software 3D renderer selected. Flatpak is not handled by this initial port.
+The game folder includes the dedicated DeSmuME executable. Its config, battery saves and savestates remain separate from the user's normal profile. The launcher creates a per-game GTK3 configuration with JIT disabled and the internal software 3D renderer selected. The GTK3 frontend stores this configuration in the XDG config directory under desmume/config.cfg. Flatpak is not handled by this initial port.
 
 ## melonDS 1.1 — dedicated Water 8 MiB build
 
@@ -61,7 +63,7 @@ Do not use the stock upstream Linux melonDS binary with Water.nds. The standard 
 
 Follow the official melonDS 1.1 Linux build dependencies. On Ubuntu 24.04, for example:
 
-~~~sh
+~~~
 sudo apt update
 sudo apt install cmake extra-cmake-modules libcurl4-gnutls-dev libpcap0.8-dev \
   libsdl2-dev libarchive-dev libenet-dev libzstd-dev libfaad-dev \
@@ -74,13 +76,13 @@ For Ubuntu 22.04, Fedora, Arch Linux or Qt 5, use the package list in the upstre
 
 Build the emulator into a new per-game directory:
 
-~~~sh
+~~~
 ./linux/build-melonds-water.sh --output "$HOME/Games/Waters-Edition-melonDS"
 ~~~
 
 Then prepare the game using your own clean dump and xdelta patch:
 
-~~~sh
+~~~
 ./linux/setup-melonds-game.sh \
   --rom /path/to/clean.nds \
   --patch /path/to/DQIX-Waters-Edition-v0.11.4.xdelta \
@@ -91,7 +93,7 @@ To import an existing melonDS raw save, add --save /path/to/Water.sav. Only a ra
 
 Launch:
 
-~~~sh
+~~~
 "$HOME/Games/Waters-Edition-melonDS/launch-melonds.sh"
 ~~~
 
@@ -101,10 +103,11 @@ melonDS uses its portable directory for configuration. The game save is Water.sa
 
 Run the local shell checks:
 
-~~~sh
+~~~
 ./linux/tests/run.sh
 ~~~
 
-The launcher tests use fake emulator executables. The setup tests mock xdelta3 and SHA-256 tools and verify output hashes, save handling, no-overwrite behaviour and that private source inputs are not copied. The two source patches are applied to fixtures matching their pinned upstream contexts. The build orchestration tests mock Git, configure/CMake and make; they verify source pinning, patch application, install-prefix wiring and staging, but they do not replace a real upstream build.
+The launcher tests use fake emulator executables. The setup tests mock xdelta3 and SHA-256 tools and verify output hashes, save handling, no-overwrite behaviour and that private source inputs are not copied. The two source patches are applied to fixtures matching their pinned upstream contexts. The build orchestration tests mock Git, Meson/Ninja and CMake; they verify source pinning, patch application, build-system configuration, install-prefix wiring and staging, but they do not replace a real upstream build.
 
 A full DeSmuME and melonDS GUI compile plus an in-game test still needs to be performed on a Linux host with the development dependencies installed.
+USAGE
