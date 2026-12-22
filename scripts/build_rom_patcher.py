@@ -462,6 +462,14 @@ def build(project: Path, engine_dest: Path) -> None:
     run(["npm", "ci", "--no-audit", "--no-fund"], cwd=project)
     run(["npm", "install", "--save-exact", "--no-audit", "--no-fund", "@noble/hashes@1.8.0"], cwd=project)
 
+    # The upstream npm build only bundles the React application. Run the
+    # pinned xdelta3 Emscripten build explicitly so the worker's imported
+    # JavaScript module and WebAssembly binary are present in public/.
+    run(["bash", "native/build.sh"], cwd=project)
+    for required in ("xdelta3.js", "xdelta3.wasm", "xdelta3.worker.js"):
+        if not (project / "public" / required).is_file():
+            raise RuntimeError(f"Emscripten build did not generate public/{required}.")
+
     public = project / "public"
     wasm_license = project / "LICENSE"
     xdelta_license = project / "native" / "xdelta" / "xdelta3" / "LICENSE"
@@ -487,6 +495,9 @@ def build(project: Path, engine_dest: Path) -> None:
     build_dir = project / "build"
     if not (build_dir / "index.html").is_file():
         raise RuntimeError("React build did not produce build/index.html.")
+    for required in ("xdelta3.js", "xdelta3.wasm", "xdelta3.worker.js", "mitm.html"):
+        if not (build_dir / required).is_file():
+            raise RuntimeError(f"React production build did not copy required public/{required}.")
 
     if engine_dest.exists():
         shutil.rmtree(engine_dest)
