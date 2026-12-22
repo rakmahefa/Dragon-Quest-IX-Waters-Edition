@@ -13,6 +13,7 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -20,7 +21,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build-emulators:
+    name: Rebuild pinned Water emulators for this release
+    uses: ./.github/workflows/emulator-builds.yml
+
   publish:
+    needs: build-emulators
     name: Verify inputs and publish draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -106,6 +112,18 @@ jobs:
           echo "patch_name=${patch_name}" >> "${GITHUB_OUTPUT}"
           echo "release_id=$(jq -r '.id' <<<"${release_json}")" >> "${GITHUB_OUTPUT}"
 
+      - name: Download the two verified emulator build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: waters-edition-desmume-linux-x86_64-${{ github.sha }}
+          path: ${{ runner.temp }}/emulators/desmume
+
+      - name: Download the verified melonDS build artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: waters-edition-melonds-linux-x86_64-${{ github.sha }}
+          path: ${{ runner.temp }}/emulators/melonds
+
       - name: Package files from the tag without executing tag code
         env:
           RELEASE_TAG: ${{ inputs.tag }}
@@ -124,13 +142,24 @@ jobs:
           tar -czf "dist/${site_archive}" -C "${tag_source}" docs media
           tar -czf "dist/${linux_archive}" -C "${tag_source}" linux
 
+          desmume_source="${RUNNER_TEMP}/emulators/desmume"
+          melonds_source="${RUNNER_TEMP}/emulators/melonds"
+          desmume_build_archive="$(find "${desmume_source}" -maxdepth 1 -type f -name 'waters-edition-desmume-0.9.13-gtk3-linux-x86_64-*.tar.gz' -print -quit)"
+          melonds_build_archive="$(find "${melonds_source}" -maxdepth 1 -type f -name 'waters-edition-melonds-1.1-8mib-linux-x86_64-*.tar.gz' -print -quit)"
+          [[ -n "${desmume_build_archive}" && -f "${desmume_build_archive}" ]]
+          [[ -n "${melonds_build_archive}" && -f "${melonds_build_archive}" ]]
+          desmume_release="waters-edition-${RELEASE_TAG}-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"
+          melonds_release="waters-edition-${RELEASE_TAG}-melonds-1.1-8mib-linux-x86_64.tar.gz"
+          cp -- "${desmume_build_archive}" "dist/${desmume_release}"
+          cp -- "${melonds_build_archive}" "dist/${melonds_release}"
+
           (
             cd "${patch_dir}"
             sha256sum -- "${PATCH_NAME}"
           ) > dist/SHA256SUMS.txt
           (
             cd dist
-            sha256sum -- "${site_archive}" "${linux_archive}"
+            sha256sum -- "${site_archive}" "${linux_archive}" "${desmume_release}" "${melonds_release}"
           ) >> dist/SHA256SUMS.txt
 
       - name: Upload without replacing existing release assets
@@ -140,13 +169,13 @@ jobs:
         run: |
           set -Eeuo pipefail
           release_assets="$(gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name')"
-          for asset in             "waters-edition-${RELEASE_TAG}-site.tar.gz"             "waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "SHA256SUMS.txt"; do
+          for asset in             "waters-edition-${RELEASE_TAG}-site.tar.gz"             "waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "waters-edition-${RELEASE_TAG}-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"             "waters-edition-${RELEASE_TAG}-melonds-1.1-8mib-linux-x86_64.tar.gz"             "SHA256SUMS.txt"; do
             if grep -Fxq -- "${asset}" <<<"${release_assets}"; then
               echo "Refusing to replace existing release asset: ${asset}" >&2
               exit 1
             fi
           done
-          gh release upload "${RELEASE_TAG}"             "dist/waters-edition-${RELEASE_TAG}-site.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "dist/SHA256SUMS.txt"             --repo "${GITHUB_REPOSITORY}"
+          gh release upload "${RELEASE_TAG}"             "dist/waters-edition-${RELEASE_TAG}-site.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-melonds-1.1-8mib-linux-x86_64.tar.gz"             "dist/SHA256SUMS.txt"             --repo "${GITHUB_REPOSITORY}"
 
       - name: Publish the verified draft release
         env:
