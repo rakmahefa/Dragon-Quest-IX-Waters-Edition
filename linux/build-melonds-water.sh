@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
 REPO_URL="https://github.com/melonDS-emu/melonDS.git"
 RELEASE_TAG="1.1"
-PINNED_COMMIT="068ef39083b4983819ee4ee25c748ff4be59f049"
+PINNED_COMMIT="b86390e4428bf38ce4c1ce0e9ca446d6d25955e8"
 
 usage() {
   cat <<'USAGE'
@@ -11,7 +12,7 @@ Usage:
   build-melonds-water.sh --output DIR
 
 Builds a dedicated melonDS 1.1 Linux binary with 8 MiB of DS main RAM.
-The build is pinned to the upstream 1.1 source commit and compiles JIT out.
+The build is pinned to the official 1.1 tag commit and compiles JIT out.
 It requires the Linux development dependencies listed in linux/README.md.
 USAGE
 }
@@ -72,7 +73,7 @@ grep -Fq 'case 0x02800000:' "$source_dir/src/ARMJIT_Memory.cpp" || {
   exit 1
 }
 
-jobs="${WATERS_BUILD_JOBS:-}"
+jobs="\${WATERS_BUILD_JOBS:-}"
 if [[ -z "$jobs" ]]; then
   jobs="$(getconf _NPROCESSORS_ONLN 2>/dev/null || printf '2')"
 fi
@@ -84,6 +85,7 @@ fi
 echo "Configuring melonDS with ENABLE_JIT=OFF..."
 cmake -S "$source_dir" -B "$source_dir/build" \
   -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX="$stage_dir" \
   -DENABLE_JIT=OFF \
   -DMELONDS_EMBED_BUILD_INFO=ON \
   -DMELONDS_GIT_BRANCH=water-linux-8mib \
@@ -94,9 +96,11 @@ echo "Compiling melonDS..."
 cmake --build "$source_dir/build" --parallel "$jobs"
 
 echo "Staging the dedicated emulator..."
-cmake --install "$source_dir/build" --prefix "$stage_dir"
+# CMAKE_INSTALL_PREFIX is set at configure time because upstream's Linux
+# install destinations include that prefix directly in their absolute paths.
+cmake --install "$source_dir/build"
 [[ -x "$stage_dir/bin/melonDS" ]] || {
-  echo "melonDS install did not produce bin/melonDS." >&2
+  echo "melonDS install did not produce $stage_dir/bin/melonDS." >&2
   exit 1
 }
 mv -- "$stage_dir/bin/melonDS" "$stage_dir/bin/melonDS-water"

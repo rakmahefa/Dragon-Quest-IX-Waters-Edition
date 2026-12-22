@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-GAME_FILE="${1:-$SCRIPT_DIR/Water.nds}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
+GAME_FILE="\${1:-$SCRIPT_DIR/Water.nds}"
+EMULATOR="$SCRIPT_DIR/bin/desmume-water"
 
 if [[ ! -f "$GAME_FILE" ]]; then
   echo "Water.nds not found: $GAME_FILE" >&2
@@ -10,26 +11,36 @@ if [[ ! -f "$GAME_FILE" ]]; then
   exit 1
 fi
 
-emulator="${WATERS_DESMUME_BIN:-}"
-if [[ -z "$emulator" ]]; then
-  emulator="$(command -v desmume || true)"
-fi
-if [[ -z "$emulator" || ! -x "$emulator" ]]; then
-  echo "DeSmuME executable not found." >&2
-  echo "Install DeSmuME 0.9.13 from your Linux distribution and retry." >&2
-  echo "You can override the executable with WATERS_DESMUME_BIN=/path/to/desmume." >&2
+if [[ ! -x "$EMULATOR" ]]; then
+  echo "Dedicated Water DeSmuME binary not found: $EMULATOR" >&2
+  echo "Build it with linux/build-desmume-water.sh, then pass the build directory" >&2
+  echo "to linux/setup-desmume.sh using --emulator-build." >&2
+  echo "The stock Linux GTK2 DeSmuME 0.9.13 binary does not support --console-type." >&2
   exit 1
 fi
 
-profile_dir="${WATERS_PROFILE_DIR:-$SCRIPT_DIR/.profile/desmume}"
+profile_dir="\${WATERS_PROFILE_DIR:-$SCRIPT_DIR/.profile/desmume}"
 mkdir -p -- "$profile_dir/home" "$profile_dir/config" "$profile_dir/data" "$profile_dir/cache"
+mkdir -p -- "$profile_dir/config/desmume"
 
-# Keep this game's configuration, save data and cache separate from other games.
+# GTK2 DeSmuME reads config.cfg from XDG_CONFIG_HOME/desmume.
+# Keep the software rasterizer and interpreter explicit in this isolated profile.
+config_file="$profile_dir/config/desmume/config.cfg"
+if [[ ! -f "$config_file" ]]; then
+  cat > "$config_file" <<'CONFIG'
+[Config]
+JIT_Enabled=false
+JITBlockSize=100
+Core3D=1
+CONFIG
+fi
+
+# DeSmuME's battery saves and path settings are stored below
+# XDG_CONFIG_HOME/desmume; keep them away from the user's normal profile.
 export HOME="$profile_dir/home"
 export XDG_CONFIG_HOME="$profile_dir/config"
 export XDG_DATA_HOME="$profile_dir/data"
 export XDG_CACHE_HOME="$profile_dir/cache"
 
-# DEBUG selects DeSmuME's debug-console hardware profile (required by this mod).
-# SW selects the software 3D renderer. JIT is intentionally not enabled.
-exec "$emulator" --console-type DEBUG --3d-render SW "$GAME_FILE"
+# Debug console is enabled in the dedicated DeSmuME GTK2 build itself.
+exec "$EMULATOR" "$GAME_FILE"
