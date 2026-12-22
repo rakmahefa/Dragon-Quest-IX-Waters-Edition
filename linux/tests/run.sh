@@ -12,6 +12,8 @@ bash -n \
   "$ROOT/tests/test-melonds-patch.sh" \
   "$ROOT/tests/test-launch-melonds.sh" \
   "$ROOT/tests/test-setup-melonds-game.sh"
+"$ROOT/tests/test-build-melonds-water.sh" \
+  "$ROOT/tests/test-build-melonds-water.sh"
 "$ROOT/tests/test-launch-desmume.sh"
 "$ROOT/tests/test-setup-desmume.sh"
 "$ROOT/tests/test-melonds-patch.sh"
