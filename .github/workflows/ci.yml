@@ -62,8 +62,33 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y xdelta3
 
-      - name: Test the project's standard VCDIFF options
-        run: python scripts/test_xdelta_patch_format.py
+      - name: Create a synthetic VCDIFF fixture
+        run: python scripts/test_xdelta_patch_format.py --output-dir "$RUNNER_TEMP/xdelta-fixture"
+
+      - name: Install Playwright browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-test" --no-audit --no-fund playwright@1.57.0
+          "$RUNNER_TEMP/browser-test/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Test the generated WebAssembly worker in Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-test/node_modules/playwright
+        run: |
+          set -Eeuo pipefail
+          python -m http.server 8765 --directory docs --bind 127.0.0.1 > "$RUNNER_TEMP/pages-http.log" 2>&1 &
+          server_pid=$!
+          cleanup() {
+            kill "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8765/prepare-engine/app/index.html >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:8765/prepare-engine/app/index.html >/dev/null
+          node scripts/test_xdelta_wasm_browser.cjs "$RUNNER_TEMP/xdelta-fixture"
 
       - name: Validate the bilingual Pages site and generated patcher
         run: python scripts/check_pages.py
