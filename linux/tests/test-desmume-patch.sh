@@ -28,4 +28,3 @@ grep -Fq 'CommonSettings.DebugConsole = true;' \
     exit 1
   }
 printf 'DeSmuME GTK3 debug-console source patch test passed.\n'
-USAGE
