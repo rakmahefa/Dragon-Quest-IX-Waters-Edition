@@ -1,11 +1,11 @@
-diff --git a/desmume/src/frontend/posix/gtk2/main.cpp b/desmume/src/frontend/posix/gtk2/main.cpp
---- a/desmume/src/frontend/posix/gtk2/main.cpp
-+++ b/desmume/src/frontend/posix/gtk2/main.cpp
-@@ -3751,5 +3751,8 @@ int main (int argc, char *argv[])
+diff --git a/desmume/src/frontend/posix/gtk/main.cpp b/desmume/src/frontend/posix/gtk/main.cpp
+--- a/desmume/src/frontend/posix/gtk/main.cpp
++++ b/desmume/src/frontend/posix/gtk/main.cpp
+@@ -3754,5 +3754,8 @@ int main (int argc, char *argv[])
  
    my_config.parse(argc, argv);
 +  // Water's Edition requires DeSmuME's debug-console memory map (8 MiB).
-+  // The stock GTK2 frontend has no console-type command-line option.
++  // The GTK3 frontend has no console-type command-line option.
 +  CommonSettings.DebugConsole = true;
    init_configured_features( &my_config);
  
