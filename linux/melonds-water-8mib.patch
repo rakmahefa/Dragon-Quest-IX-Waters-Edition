@@ -1,0 +1,14 @@
+diff --git a/src/NDS.cpp b/src/NDS.cpp
+--- a/src/NDS.cpp
++++ b/src/NDS.cpp
+@@ -449,8 +449,9 @@ void NDS::Reset()
+         ARM9ClockShift = 2;
+         MainRAMMask = 0xFFFFFF;
+     }
+     else
+     {
+         ARM9ClockShift = 1;
+-        MainRAMMask = 0x3FFFFF;
++        // Water's Edition needs an 8 MiB DS main-RAM window (instead of 4 MiB).
++        MainRAMMask = 0x7FFFFF;
+     }
