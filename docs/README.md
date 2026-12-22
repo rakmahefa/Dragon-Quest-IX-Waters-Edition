@@ -20,7 +20,7 @@ The site source is the `docs/` directory on `main`. With the Actions deployment 
 
 https://rakmahefa.github.io/Dragon-Quest-IX-Waters-Edition/
 
-The `.nojekyll` marker keeps this HTML/CSS-only site from requiring a Jekyll build. The CI workflow validates the site before publishing it with the official GitHub Pages artifact and deployment actions. In **Settings → Pages → Build and deployment → Source**, select **GitHub Actions** (not “Deploy from a branch”) to enable that workflow. The workflow deploys only after all validation and Linux tests pass.
+The `.nojekyll` marker keeps this HTML/CSS-only site from requiring a Jekyll build. The CI workflow validates the site before publishing it with the official GitHub Pages artifact and deployment actions. It deploys only after all validation and Linux tests pass.
 
 ## Validation
 
