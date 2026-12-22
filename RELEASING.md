@@ -24,7 +24,7 @@ On the default `main` branch, open **Actions → Publish verified release → Ru
 - `tag`: the existing tag, for example `v0.11.5`.
 - `patch_sha256`: the exact 64-character SHA-256 printed by the local builder.
 
-The workflow downloads the existing draft asset, checks its VCDIFF header and SHA-256 against the locally supplied value, then packages the versioned site and Linux setup toolkit. It creates `SHA256SUMS.txt`, refuses to overwrite assets with existing names, generates release notes from the matching English section in `CHANGELOG.md` (falling back to GitHub-generated notes), and publishes the draft.
+The workflow first rebuilds both pinned Water emulators from the exact tagged `main` commit using the same real-build workflow used by CI. It then downloads those build artifacts, downloads the existing draft patch, checks its VCDIFF header and SHA-256 against the locally supplied value, and packages the versioned site and Linux setup toolkit. The release includes the DeSmuME GTK3 and melonDS 8 MiB Linux x86_64 archives, `SHA256SUMS.txt`, the site archive and Linux tools archive. The downloads page links to the latest emulator package assets. The workflow refuses to overwrite assets with existing names, generates release notes from the matching English section in `CHANGELOG.md` (falling back to GitHub-generated notes), and publishes the draft.
 
 The workflow does **not** run `source/build.py`, access a ROM, use a self-hosted runner or execute any build requiring private game data. The local builder's round-trip verification remains the trusted check that the patch produces the intended image.
 
@@ -36,7 +36,7 @@ Pull requests and validated pushes create a 14-day Actions artifact containing:
 - `waters-edition-linux-tools-<commit>.tar.gz`: Linux setup scripts, launchers, patches and tests.
 - `SHA256SUMS.txt`: checksums for both archives.
 
-These are source/toolkit distributions, not precompiled emulator binaries. The Windows HTML setup assistant is not included because its maintainable source is not yet present in this fork.
+These are source/toolkit distributions, not precompiled emulator binaries. The precompiled DeSmuME and melonDS packages are produced by the separate `Water Linux emulator builds` workflow. The Windows HTML setup assistant is not included because its maintainable source is not yet present in this fork.
 
 ## Non-negotiable data boundary
 
