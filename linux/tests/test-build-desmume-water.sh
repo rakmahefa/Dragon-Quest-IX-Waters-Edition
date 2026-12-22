@@ -24,6 +24,7 @@ set -Eeuo pipefail
 if [[ "$1" == "clone" ]]; then
   dest="${@: -1}"
   mkdir -p "$dest/desmume/src/frontend/posix/gtk"
+printf "GNU GENERAL PUBLIC LICENSE Version 2\n" > "$dest/desmume/COPYING"
   /usr/bin/git -C "$dest" init -q
   cp "$FAKE_FIXTURE_DIR/main.cpp" "$dest/desmume/src/frontend/posix/gtk/main.cpp"
   exit 0
@@ -115,6 +116,10 @@ grep -Fq 'TryExec=desmume-water' "$TMP/DeSmuME-Water/share/applications/org.desm
 grep -Fq 'Exec=desmume-water' "$TMP/DeSmuME-Water/share/applications/org.desmume.DeSmuME.desktop"
 grep -Fq 'Frontend: native GTK3 (Meson)' "$TMP/DeSmuME-Water/BUILD-DESMUME-INFO.txt"
 grep -Fq 'Debug console: enabled' "$TMP/DeSmuME-Water/BUILD-DESMUME-INFO.txt"
+[[ -x "$TMP/DeSmuME-Water/launch-desmume.sh" ]]
+[[ -x "$TMP/DeSmuME-Water/setup-desmume.sh" ]]
+grep -Fq 'DeSmuME-GPL-2.0-or-later.txt' "$TMP/DeSmuME-Water/SOURCE-PROVENANCE.txt"
+test -s "$TMP/DeSmuME-Water/licenses/DeSmuME-GPL-2.0-or-later.txt"
 [[ "$(basename -- "$(cat "$TMP/prefix")")" == "stage" ]] || {
   echo "Meson did not receive the staging prefix." >&2; exit 1;
 }
