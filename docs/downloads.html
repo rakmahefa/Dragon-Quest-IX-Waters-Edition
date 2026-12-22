@@ -18,12 +18,15 @@
   </div>
 </header>
 <main class="wrap">
-<header class="page-hero"><p class="eyebrow">Downloads</p><h1>Get the files.<br>Keep your game yours.</h1><p class="lede">This fork builds Water-compatible DeSmuME and melonDS packages for Linux x86_64 in GitHub Actions. Versioned release packages will be published here; the currently verified v0.11.4 game patch remains an upstream reference until this fork publishes its own patch release.</p></header>
+<header class="page-hero"><p class="eyebrow">Downloads</p><h1>Get the files.<br>Keep your game yours.</h1><p class="lede">Download the Water-prepared Linux emulators from the latest project release. The game patch remains a separate file; your own ROM is prepared locally and is never uploaded.</p></header>
 <section class="content">
   <div class="grid">
-    <article class="card"><span class="pill">This repository</span><h3>Water emulator packages</h3><p>Tagged releases will contain DeSmuME 0.9.13 GTK3 Water and melonDS 1.1 Water 8 MiB Linux x86_64 packages, with launchers, licenses and SHA-256 checksums. ARM64 will be listed only after native validation.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases">Open this fork’s releases →</a></article>
-    <article class="card"><span class="pill">Local browser tool</span><h3>Prepare your own ROM</h3><p>Use the browser patcher to check your own clean European game and apply the verified v0.11.4 xdelta patch locally. The ROM is never uploaded.</p><a href="prepare.html">Open local ROM preparation →</a></article>
-    <article class="card"><span class="pill">Upstream patch</span><h3>Verified game patch · v0.11.4</h3><p>Until this fork publishes its own patch asset, download the original project’s xdelta file. Its SHA-256 is checked by the local browser patcher.</p><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/DQIX-Waters-Edition-v0.11.4.xdelta">Download upstream v0.11.4 patch →</a></article>
+    <article class="card"><span class="pill">Linux · x86_64</span><h3>DeSmuME Water GTK3</h3><p>Dedicated DeSmuME 0.9.13 build with the Water debug-console memory map, launcher, isolated profile and GPL notices.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases/latest/download/waters-edition-desmume-0.9.13-gtk3-linux-x86_64.tar.gz">Download DeSmuME Water →</a></article>
+    <article class="card"><span class="pill">Linux · x86_64</span><h3>melonDS Water 8 MiB</h3><p>Dedicated melonDS 1.1 build with 8 MiB DS main RAM, JIT disabled, portable DS/software-rendering profile and GPL notices.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases/latest/download/waters-edition-melonds-1.1-8mib-linux-x86_64.tar.gz">Download melonDS Water →</a></article>
+    <article class="card"><span class="pill">Local browser tool</span><h3>Prepare your own ROM</h3><p>Verify your clean European game and apply the Water v0.11.4 patch locally. The selected ROM is never uploaded to a server.</p><a href="prepare.html">Open local ROM preparation →</a></article>
+    <article class="card"><span class="pill">Checksums</span><h3>Verify your downloads</h3><p>Each release includes SHA256SUMS.txt covering the patch, both emulator packages, the site and the Linux tools archive.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases/latest">Open latest release and checksums →</a></article>
+    <article class="card"><span class="pill">Upstream patch</span><h3>Verified game patch · v0.11.4</h3><p>Until this fork publishes its own patch asset, download the original project’s xdelta file. The local patcher verifies its SHA-256.</p><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/DQIX-Waters-Edition-v0.11.4.xdelta">Download upstream v0.11.4 patch →</a></article>
+    <article class="card"><span class="pill">Open source</span><h3>Build scripts and source</h3><p>Review the Linux emulator build scripts, memory-map patches, tests and the source used to modify the game.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition">Browse the repository →</a></article>
   </div>
   <h2>What stays local</h2>
   <ul>
@@ -32,7 +35,7 @@
     <li>Battery saves, save states and emulator configuration.</li>
   </ul>
   <div class="callout"><strong>Never upload a ROM or save.</strong> The game ROM, player saves and save states must not be committed, attached to a release, uploaded to Pages or included in CI artifacts. Share the project page instead of a prepared game archive.</div>
-  <p>See the <a href="install.html">installation guide</a> for the emulator packages and local setup steps. Test-only Actions artifacts expire after 14 days; use versioned GitHub Releases for stable downloads.</p>
+  <p>See the <a href="install.html">installation guide</a> for the correct emulator build and setup steps on your platform.</p>
 </section>
 </main>
 <footer class="site-footer"><div class="wrap footer-inner">
