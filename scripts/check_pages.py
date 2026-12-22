@@ -17,6 +17,7 @@ class PageParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.ids: set[str] = set()
+        self.duplicate_ids: set[str] = set()
         self.links: list[tuple[str, str, int]] = []
         self.images_without_alt: list[int] = []
         self.lang = ""
@@ -25,7 +26,10 @@ class PageParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
         if values.get("id"):
-            self.ids.add(values["id"] or "")
+            element_id = values["id"] or ""
+            if element_id in self.ids:
+                self.duplicate_ids.add(element_id)
+            self.ids.add(element_id)
         if tag == "html":
             self.lang = values.get("lang", "") or ""
         if tag == "title":
@@ -80,8 +84,8 @@ def main() -> int:
             errors.append(f"{relative}: missing responsive viewport metadata")
         if parser.images_without_alt:
             errors.append(f"{relative}: images missing alt text on lines {parser.images_without_alt}")
-        if len(parser.ids) != len(set(parser.ids)):
-            errors.append(f"{relative}: duplicate element IDs")
+        if parser.duplicate_ids:
+            errors.append(f"{relative}: duplicate element IDs {sorted(parser.duplicate_ids)}")
 
         for attr, href, line in parser.links:
             parsed = urlsplit(href)
