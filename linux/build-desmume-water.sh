@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_URL="https://github.com/TASEmulators/desmume.git"
 RELEASE_TAG="release_0_9_13"
 PINNED_COMMIT="08b6fade0bc95749acc9820cb9688aaf39d00c87"
@@ -70,7 +70,7 @@ grep -Fq 'CommonSettings.DebugConsole = true;' \
     exit 1
   }
 
-jobs="\${WATERS_BUILD_JOBS:-}"
+jobs="${WATERS_BUILD_JOBS:-}"
 if [[ -z "$jobs" ]]; then
   jobs="$(getconf _NPROCESSORS_ONLN 2>/dev/null || printf '2')"
 fi
