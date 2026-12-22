@@ -120,4 +120,3 @@ grep -Fq 'Debug console: enabled' "$TMP/DeSmuME-Water/BUILD-DESMUME-INFO.txt"
 }
 
 printf 'DeSmuME GTK3 build orchestration test passed (Git/Meson mocked).\n'
-USAGE
