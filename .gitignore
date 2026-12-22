@@ -352,3 +352,6 @@
 !/source/native/gauges79.inc
 !/source/native/ratio127.c
 !/source/requirements.txt
+
+# Generated browser patcher build; produced by the Pages workflow or local helper.
+/docs/prepare-engine/app/
