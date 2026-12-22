@@ -13,6 +13,7 @@
       <a href="guides.html">Guides</a>
       <a href="changes.html">Nouveautés</a>
       <a href="downloads.html">Téléchargements</a>
+      <a href="prepare.html">Préparer la ROM</a>
       <a class="lang-link" href="../install.html" lang="en" hreflang="en">English</a>
     </nav>
   </div>
@@ -30,13 +31,16 @@
     <li>Prépare le résultat, extrais-le dans un nouveau dossier et lance <code>Water.nds</code> avec l’émulateur correspondant.</li>
   </ol>
   <p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/INSTALL.md">Instructions Windows complètes et références SHA-256 →</a></p>
+  <h2>Préparer le jeu localement</h2>
+  <p>Utilise le <a href="prepare.html">patcher ROM dans le navigateur</a> avec ta propre copie européenne propre et le patch xdelta vérifié. La page contrôle les empreintes des fichiers d’entrée et de sortie et ne téléverse pas ta ROM.</p>
+
   <h2>Linux</h2>
-  <p>La prise en charge Linux repose sur une compilation initiale depuis les sources. Elle ne réutilise pas les archives Windows des émulateurs. Compile d’abord l’émulateur dédié, puis prépare le dossier du jeu avec ta ROM d’origine et le patch xdelta de la release amont de référence.</p>
+  <p>Sous Linux x86_64, télécharge les paquets d’émulateurs Water précompilés depuis les <a href="downloads.html">Releases de ce fork</a>. Le paquet DeSmuME contient le build GTK3 dédié avec la carte mémoire Debug Console Water ; le paquet melonDS contient le build DS 8 Mio avec le JIT désactivé. Extrais chaque paquet dans un dossier privé, puis suis le README et les instructions du lanceur inclus.</p>
   <div class="grid">
-    <article class="card"><span class="pill">GTK 3.24+</span><span class="pill">Meson / Ninja</span><h3>DeSmuME 0.9.13</h3><p>Compile le frontend GTK3 natif avec la carte mémoire Debug Console Water activée. Le lanceur utilise un profil XDG isolé, le JIT désactivé et le rendu 3D logiciel.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md">Commandes de compilation et d’installation →</a></article>
-    <article class="card"><span class="pill">melonDS 1.1</span><span class="pill">RAM DS 8 Mio</span><h3>Compilation melonDS dédiée</h3><p>Compile la version épinglée avec une fenêtre mémoire DS de 8 Mio et le JIT désactivé. Conserve le dossier de configuration portable à côté de l’exécutable.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md#melonds-11--dedicated-water-8-mib-build">Commandes de compilation et d’installation →</a></article>
+    <article class="card"><span class="pill">GTK 3.24+</span><span class="pill">Meson / Ninja</span><h3>DeSmuME 0.9.13</h3><p>Le paquet précompilé contient l’exécutable GTK3 natif, la carte mémoire Debug Console Water, un lanceur à profil isolé, l’assistant de préparation et la licence GPL.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md">Commandes de compilation et d’installation →</a></article>
+    <article class="card"><span class="pill">melonDS 1.1</span><span class="pill">RAM DS 8 Mio</span><h3>Compilation melonDS dédiée</h3><p>Le paquet précompilé contient l’exécutable DS Water 8 Mio, le JIT désactivé, le profil portable DS/rendu logiciel, le lanceur, l’assistant de préparation et la licence GPL.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md#melonds-11--dedicated-water-8-mib-build">Commandes de compilation et d’installation →</a></article>
   </div>
-  <div class="callout"><strong>Limites Linux.</strong> Les scripts de compilation ciblent un environnement Linux de bureau natif. Le paquet Flatpak et une matrice complète de distributions et d’architectures ne sont pas encore fournis. Consulte le guide Linux pour les dépendances et le périmètre des vérifications.</div>
+  <div class="callout"><strong>Limites Linux.</strong> Les paquets précompilés actuels ciblent Linux x86_64. Les paquets ARM64 ne seront annoncés qu’après validation native de la compilation et du lancement. Flatpak et une large matrice de distributions ne sont pas encore fournis. Les scripts de compilation restent disponibles pour les contributeurs qui souhaitent reproduire les builds.</div>
   <h2>Protéger ta sauvegarde</h2>
   <ul><li>Sauvegarde en jeu puis ferme l’émulateur avant la mise à jour.</li><li>Conserve une copie intacte de ta sauvegarde.</li><li>Prépare un nouveau dossier de sortie au lieu d’écraser une ancienne installation.</li><li>Ne partage pas le ZIP préparé : il peut contenir ta ROM et la sauvegarde importée.</li></ul>
   <p>Pour les instructions complètes, les empreintes techniques et le dépannage, consulte le <a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/INSTALL.md">guide d’installation du dépôt</a>.</p>

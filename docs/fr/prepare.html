@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Préparer ton jeu localement — Water’s Edition</title>
+  <meta name="description" content="Prépare ta propre copie européenne de Dragon Quest IX dans ton navigateur. Ta ROM n’est jamais téléversée.">
+  <link rel="stylesheet" href="../assets/site.css">
+  <meta name="theme-color" content="#f6f3ea">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap navbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">W</span><span>Water’s Edition<small>Dragon Quest IX · Projet de fans</small></span></a>
+    <nav class="nav-links" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="install.html">Installation</a>
+      <a href="guides.html">Guides</a>
+      <a href="changes.html">Nouveautés</a>
+      <a href="downloads.html">Téléchargements</a>
+      <a href="prepare.html" aria-current="page">Préparer la ROM</a>
+      <a class="lang-link" href="../prepare.html" lang="en" hreflang="en">English</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <header class="page-hero">
+    <p class="eyebrow">Préparation dans le navigateur</p>
+    <h1>Prépare ta propre copie.<br>Garde la ROM sur ton appareil.</h1>
+    <p class="lede">Sélectionne ta copie européenne propre et le patch Water’s Edition vérifié. Le navigateur contrôle les deux fichiers, applique le patch dans un Web Worker local et enregistre Water.nds sur ton appareil.</p>
+  </header>
+  <section class="content">
+    <div class="callout"><strong>Confidentialité intégrée.</strong> Ton fichier .nds est lu localement par cette page. Il n’est envoyé ni à GitHub Pages, ni à une API, ni à un service d’analyse, ni à un serveur tiers, ni à un service de téléversement. Le moteur du patcher est servi comme fichier statique ; le patchage et la création du résultat s’effectuent dans ton navigateur.</div>
+    <h2>Avant de lancer le patcher</h2>
+    <ol>
+      <li>Utilise ta propre copie européenne non modifiée de Dragon Quest IX, YDQP révision 0.</li>
+      <li>Télécharge sur ton appareil le <a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/DQIX-Waters-Edition-v0.11.4.xdelta">patch Water’s Edition v0.11.4 vérifié</a>. Son SHA-256 est <code>76f460def32873acb9052d9e6673dc726b9ce5418e0efca27eb92f12cf9527c4</code>.</li>
+      <li>Garde une copie de sauvegarde de ta progression en jeu. Le patcher ne lit ni ne modifie les sauvegardes.</li>
+    </ol>
+    <h2>Préparer Water.nds</h2>
+    <p>Sélectionne ci-dessous le jeu propre et le patch. La page vérifie le SHA-256 de la ROM propre, du patch et de l’image finale. La vérification des sommes de contrôle ne peut pas être désactivée. Le résultat est diffusé comme téléchargement local du navigateur, sans être envoyé à un serveur.</p>
+    <iframe
+      src="../prepare-engine/index.html"
+      title="Patcher ROM local de Water’s Edition"
+      loading="eager"
+      referrerpolicy="no-referrer"
+      style="display:block;width:100%;height:900px;border:1px solid #d8d2c5;border-radius:12px;background:#fff"
+    ></iframe>
+    <h2>Après la préparation</h2>
+    <p>Télécharge un paquet d’émulateur Linux compatible Water depuis la page <a href="downloads.html">Téléchargements</a>. Extrais-le dans un dossier privé, place le fichier <code>Water.nds</code> à côté du lanceur (ou suis les instructions de l’assistant inclus), puis démarre l’émulateur. Ne téléverse ni ne partage un dossier de jeu préparé.</p>
+    <div class="callout"><strong>Compatibilité et limites.</strong> Ce patcher accepte uniquement la copie européenne propre YDQP révision 0 et le patch v0.11.4 avec les empreintes publiées ci-dessus. Il nécessite JavaScript, les Web Workers et la prise en charge des téléchargements par le navigateur. Un navigateur Chromium récent sur ordinateur est recommandé. Les gros fichiers utilisent la mémoire locale du navigateur et des blocs temporaires ; ferme les onglets gourmands en mémoire si le navigateur manque de ressources.</div>
+    <p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/RELEASING.md">Comment le patch est construit et vérifié →</a></p>
+  </section>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <p><strong>Water’s Edition</strong> est un projet de fans indépendant, sans affiliation avec Square Enix, Level-5 ou Nintendo. Fournis ta propre copie du jeu et garde tes ROM, sauvegardes et états instantanés en privé.</p>
+  <div class="footer-links"><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition">Code source</a><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/issues">Signaler un problème</a><a href="downloads.html">Téléchargements</a></div>
+</div></footer>
+</body>
+</html>

@@ -18,7 +18,7 @@ jobs:
   validate:
     name: Validate and package
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     permissions:
       contents: read
       pages: read
@@ -42,7 +42,30 @@ jobs:
       - name: Check Python syntax
         run: python -m compileall -q scripts source
 
-      - name: Validate the bilingual Pages site
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 5.0.3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build the browser-local ROM patcher
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+        run: python scripts/build_rom_patcher.py
+
+      - name: Install xdelta3 for a synthetic format test
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xdelta3
+
+      - name: Test the project's standard VCDIFF options
+        run: python scripts/test_xdelta_patch_format.py
+
+      - name: Validate the bilingual Pages site and generated patcher
         run: python scripts/check_pages.py
 
       - name: Verify release notes extraction

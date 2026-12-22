@@ -14,7 +14,7 @@ on:
 
 permissions:
   actions: read
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ inputs.tag }}
@@ -30,6 +30,8 @@ jobs:
     name: Verify inputs and publish draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - name: Check out the trusted workflow source
         uses: actions/checkout@v7
@@ -50,7 +52,7 @@ jobs:
             echo "Run this workflow from the main branch." >&2
             exit 1
           }
-          [[ "${RELEASE_TAG}" =~ ^v[0-9]+.[0-9]+.[0-9]+$ ]] || {
+          [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             echo "Tag must use vX.Y.Z." >&2
             exit 1
           }
