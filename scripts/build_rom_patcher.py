@@ -396,13 +396,13 @@ def collect_npm_licenses(project: Path) -> str:
             except OSError:
                 license_text = ""
             records.append(
-                f"\\n{'=' * 78}\\n{name}@{version} — {license_value}\\n"
-                f"File: {license_file.relative_to(project).as_posix()}\\n{'=' * 78}\\n{license_text}"
+                f"\n{'=' * 78}\n{name}@{version} — {license_value}\n"
+                f"File: {license_file.relative_to(project).as_posix()}\n{'=' * 78}\n{license_text}"
             )
         else:
             records.append(f"{name}@{version} — {license_value} (see package registry metadata)")
 
-    return "\\n".join(records)
+    return "\n".join(records)
 
 
 def verify_upstream(project: Path) -> None:
@@ -424,10 +424,12 @@ def build(project: Path, engine_dest: Path) -> None:
     worker_text = worker.read_text(encoding="utf-8")
     if worker_text.count("const cacheSize = 32") != 1:
         raise RuntimeError("Pinned xdelta-wasm worker cache declaration changed; inspect before updating.")
-    worker.write_text(
-        worker_text.replace("const cacheSize = 32", f"const cacheSize = {BUFFER_CACHE_SIZE}"),
-        encoding="utf-8",
-    )
+    worker_text = worker_text.replace("const cacheSize = 32", f"const cacheSize = {BUFFER_CACHE_SIZE}")
+    transfer_call = "postMessage({final: false, bytes: data})"
+    if worker_text.count(transfer_call) != 1:
+        raise RuntimeError("Pinned xdelta-wasm output call changed; inspect before updating.")
+    worker_text = worker_text.replace(transfer_call, "postMessage({final: false, bytes: data}, [data.buffer])")
+    worker.write_text(worker_text, encoding="utf-8")
 
     (project / "native" / "build.sh").write_text(PLAIN_VCDIFF_BUILD, encoding="utf-8")
     (project / "src" / "PatchForm.js").write_text(PATCH_FORM, encoding="utf-8")
@@ -436,7 +438,7 @@ def build(project: Path, engine_dest: Path) -> None:
     package_json = project / "package.json"
     package = json.loads(package_json.read_text(encoding="utf-8"))
     package["homepage"] = "."
-    package_json.write_text(json.dumps(package, indent=2) + "\\n", encoding="utf-8")
+    package_json.write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
 
     run(["npm", "ci", "--no-audit", "--no-fund"], cwd=project)
     run(["npm", "install", "--save-exact", "--no-audit", "--no-fund", "@noble/hashes@1.8.0"], cwd=project)
@@ -447,17 +449,17 @@ def build(project: Path, engine_dest: Path) -> None:
     if not wasm_license.is_file() or not xdelta_license.is_file():
         raise RuntimeError("Expected Apache-2.0 license files are missing from pinned upstream sources.")
     (public / "THIRD-PARTY-LICENSES.txt").write_text(
-        "Water's Edition local xdelta patcher\\n"
-        f"xdelta-wasm source commit: {UPSTREAM_COMMIT}\\n"
-        f"xdelta3 source submodule commit: {XDELTA_COMMIT}\\n"
+        "Water's Edition local xdelta patcher\n"
+        f"xdelta-wasm source commit: {UPSTREAM_COMMIT}\n"
+        f"xdelta3 source submodule commit: {XDELTA_COMMIT}\n"
         "The browser build was modified to disable secondary compression codecs; "
-        "the xdelta3 worker cache is reduced to limit memory usage.\\n"
-        "The xdelta-wasm and xdelta3 source projects are licensed under Apache-2.0.\\n"
-        "\\nAPACHE LICENSE — xdelta-wasm\\n"
+        "the xdelta3 worker cache is reduced to limit memory usage.\n"
+        "The xdelta-wasm and xdelta3 source projects are licensed under Apache-2.0.\n"
+        "\nAPACHE LICENSE — xdelta-wasm\n"
         + wasm_license.read_text(encoding="utf-8", errors="replace")
-        + "\\n\\nAPACHE LICENSE — xdelta3\\n"
+        + "\n\nAPACHE LICENSE — xdelta3\n"
         + xdelta_license.read_text(encoding="utf-8", errors="replace")
-        + "\\n\\nTHIRD-PARTY NPM DEPENDENCIES\\n"
+        + "\n\nTHIRD-PARTY NPM DEPENDENCIES\n"
         + collect_npm_licenses(project),
         encoding="utf-8",
     )
