@@ -134,7 +134,7 @@ Emulator: melonDS Water 8 MiB
 Upstream repository: $REPO_URL
 Upstream tag: $RELEASE_TAG
 Upstream commit: $PINNED_COMMIT
-Water modification: $SCRIPT_DIR/melonds-water-8mib.patch
+Water modification: linux/melonds-water-8mib.patch
 Water patch SHA-256: $(sha256sum "$patch_file" | awk '{print $1}')
 Build script: linux/build-melonds-water.sh
 Launcher: linux/launch-melonds.sh
