@@ -431,6 +431,25 @@ def build(project: Path, engine_dest: Path) -> None:
     worker_text = worker_text.replace(transfer_call, "postMessage({final: false, bytes: data}, [data.buffer])")
     worker.write_text(worker_text, encoding="utf-8")
 
+    # StreamSaver's pinned upstream bridge is a script-only HTML fragment.
+    # Wrap it in a minimal accessible document so the generated site passes
+    # the same metadata checks as the rest of Pages.
+    mitm = project / "public" / "mitm.html"
+    mitm_text = mitm.read_text(encoding="utf-8")
+    if "<html" not in mitm_text.lower():
+        if mitm_text.count("<script>") != 1:
+            raise RuntimeError("Pinned StreamSaver bridge markup changed; inspect before wrapping.")
+        mitm_text = (
+            '<!doctype html>\n<html lang="en">\n<head>\n'
+            '<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            '<title>Local download bridge — Water’s Edition</title>\n'
+            '</head>\n<body>\n'
+            + mitm_text
+            + '\n</body>\n</html>\n'
+        )
+        mitm.write_text(mitm_text, encoding="utf-8")
+
     (project / "native" / "build.sh").write_text(PLAIN_VCDIFF_BUILD, encoding="utf-8")
     (project / "src" / "PatchForm.js").write_text(PATCH_FORM, encoding="utf-8")
     (project / "src" / "ModalForm.js").write_text(MODAL_FORM, encoding="utf-8")
