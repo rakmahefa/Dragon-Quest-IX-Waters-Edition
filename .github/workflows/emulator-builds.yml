@@ -71,7 +71,7 @@ jobs:
           tar -czf "dist/${archive}" -C "$RUNNER_TEMP/DeSmuME-Water" .
           tar -tzf "dist/${archive}" > "$RUNNER_TEMP/desmume-archive-contents.txt"
           grep -Fq 'licenses/DeSmuME-GPL-2.0-or-later.txt' "$RUNNER_TEMP/desmume-archive-contents.txt"
-          if grep -Ei '\\.(nds|dsv|sav|savestate|state|dst|ml[0-9])$' "$RUNNER_TEMP/desmume-archive-contents.txt"; then
+          if grep -Ei '\.(nds|dsv|sav|savestate|state|dst|ml[0-9])$' "$RUNNER_TEMP/desmume-archive-contents.txt"; then
             echo "Refusing to package game data in the DeSmuME artifact." >&2
             exit 1
           fi
@@ -144,7 +144,7 @@ jobs:
           tar -czf "dist/${archive}" -C "$RUNNER_TEMP/melonDS-Water" .
           tar -tzf "dist/${archive}" > "$RUNNER_TEMP/melonds-archive-contents.txt"
           grep -Fq 'licenses/melonDS-GPL-3.0-or-later.txt' "$RUNNER_TEMP/melonds-archive-contents.txt"
-          if grep -Ei '\\.(nds|dsv|sav|savestate|state|dst|ml[0-9])$' "$RUNNER_TEMP/melonds-archive-contents.txt"; then
+          if grep -Ei '\.(nds|dsv|sav|savestate|state|dst|ml[0-9])$' "$RUNNER_TEMP/melonds-archive-contents.txt"; then
             echo "Refusing to package game data in the melonDS artifact." >&2
             exit 1
           fi
