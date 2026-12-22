@@ -45,6 +45,10 @@ jobs:
           EXPECTED_PATCH_SHA256: ${{ inputs.patch_sha256 }}
         run: |
           set -Eeuo pipefail
+          [[ "${GITHUB_REF}" == "refs/heads/main" ]] || {
+            echo "Run this workflow from the main branch." >&2
+            exit 1
+          }
           [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             echo "Tag must use vX.Y.Z." >&2
             exit 1
@@ -161,4 +165,4 @@ jobs:
             exit 1
           }
           release_notes="$(cat "${notes_file}")"
-          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}"             -f draft=false             -f "name=Water's Edition ${RELEASE_TAG}"             -f "body=${release_notes}"
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}"             -F draft=false             -f "name=Water's Edition ${RELEASE_TAG}"             -f "body=${release_notes}"
