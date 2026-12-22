@@ -9,7 +9,7 @@ from pathlib import Path
 
 def extract(tag: str, changelog: str) -> str:
     version = re.escape(tag)
-    heading = re.compile(rf"^###\\s+{version}(?:\\s|$)")
+    heading = re.compile(rf"^###\s+{version}(?:\s|$)")
     lines = changelog.splitlines()
 
     for index, line in enumerate(lines):
@@ -32,7 +32,7 @@ def main() -> int:
         print("Usage: extract_release_notes.py vX.Y.Z", file=sys.stderr)
         return 2
     tag = sys.argv[1]
-    if not re.fullmatch(r"v[0-9]+\\.[0-9]+\\.[0-9]+", tag):
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
         print(f"Invalid release tag: {tag}", file=sys.stderr)
         return 2
     try:
