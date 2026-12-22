@@ -13,6 +13,7 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -21,160 +22,25 @@ concurrency:
 
 jobs:
   build-emulators:
-    name: Build release emulators
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    permissions:
-      contents: read
-    env:
-      RELEASE_TAG: ${{ inputs.tag }}
-      WATERS_BUILD_JOBS: "2"
-    steps:
-      - name: Check out the tagged source
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.tag }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Verify tag is a reviewed commit on main
-        run: |
-          set -Eeuo pipefail
-          [[ "${GITHUB_REF}" == "refs/heads/main" ]] || {
-            echo "Run this workflow from the main branch." >&2
-            exit 1
-          }
-          [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-            echo "Tag must use vX.Y.Z." >&2
-            exit 1
-          }
-          tag_commit="$(git rev-parse "${RELEASE_TAG}^{commit}")"
-          git merge-base --is-ancestor "${tag_commit}" "${GITHUB_SHA}" || {
-            echo "The tag must point to a commit already contained in the selected main commit." >&2
-            exit 1
-          }
-          test -x linux/build-desmume-water.sh
-          test -x linux/build-melonds-water.sh
-
-      - name: Install DeSmuME build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y \
-            build-essential git meson ninja-build pkg-config gettext intltool \
-            libgtk-3-dev libglib2.0-dev libsdl2-dev libpcap-dev zlib1g-dev \
-            libx11-dev libgl1-mesa-dev libglu1-mesa-dev xvfb xauth file binutils
-
-      - name: Build DeSmuME Water GTK3
-        run: linux/build-desmume-water.sh --output "$RUNNER_TEMP/DeSmuME-Water"
-
-      - name: Verify DeSmuME architecture, dependencies and startup
-        run: |
-          set -Eeuo pipefail
-          binary="$RUNNER_TEMP/DeSmuME-Water/bin/desmume-water"
-          test -x "$binary"
-          readelf -h "$binary" | grep -E 'Machine:.*(X86-64|Advanced Micro Devices X86-64)'
-          ldd "$binary" > "$RUNNER_TEMP/desmume-ldd.txt"
-          if grep -Fq 'not found' "$RUNNER_TEMP/desmume-ldd.txt"; then
-            cat "$RUNNER_TEMP/desmume-ldd.txt" >&2
-            exit 1
-          fi
-          set +e
-          xvfb-run -a timeout --signal=TERM --kill-after=3s 10s "$binary" \
-            >"$RUNNER_TEMP/desmume-smoke.log" 2>&1
-          status=$?
-          set -e
-          if [[ "$status" -ne 0 && "$status" -ne 124 && "$status" -ne 137 ]]; then
-            cat "$RUNNER_TEMP/desmume-smoke.log" >&2
-            echo "DeSmuME failed its headless startup test (exit $status)." >&2
-            exit "$status"
-          fi
-
-      - name: Install melonDS build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y \
-            build-essential git cmake ninja-build extra-cmake-modules pkg-config \
-            libcurl4-gnutls-dev libpcap0.8-dev libsdl2-dev libarchive-dev \
-            libenet-dev libzstd-dev libfaad-dev qt6-base-dev qt6-base-private-dev \
-            qt6-multimedia-dev qt6-svg-dev xvfb xauth file binutils
-
-      - name: Build melonDS Water 8 MiB
-        run: linux/build-melonds-water.sh --output "$RUNNER_TEMP/melonDS-Water"
-
-      - name: Verify melonDS architecture, dependencies and startup
-        env:
-          QT_LOGGING_RULES: "*.debug=false"
-        run: |
-          set -Eeuo pipefail
-          binary="$RUNNER_TEMP/melonDS-Water/bin/melonDS-water"
-          test -x "$binary"
-          readelf -h "$binary" | grep -E 'Machine:.*(X86-64|Advanced Micro Devices X86-64)'
-          ldd "$binary" > "$RUNNER_TEMP/melonds-ldd.txt"
-          if grep -Fq 'not found' "$RUNNER_TEMP/melonds-ldd.txt"; then
-            cat "$RUNNER_TEMP/melonds-ldd.txt" >&2
-            exit 1
-          fi
-          set +e
-          xvfb-run -a timeout --signal=TERM --kill-after=3s 10s "$binary" \
-            >"$RUNNER_TEMP/melonds-smoke.log" 2>&1
-          status=$?
-          set -e
-          if [[ "$status" -ne 0 && "$status" -ne 124 && "$status" -ne 137 ]]; then
-            cat "$RUNNER_TEMP/melonds-smoke.log" >&2
-            echo "melonDS failed its headless startup test (exit $status)." >&2
-            exit "$status"
-          fi
-
-      - name: Package and inspect emulator archives
-        run: |
-          set -Eeuo pipefail
-          mkdir -p dist
-          desmume_archive="waters-edition-desmume-0.9.13-gtk3-linux-x86_64-${RELEASE_TAG}.tar.gz"
-          melonds_archive="waters-edition-melonds-1.1-8mib-linux-x86_64-${RELEASE_TAG}.tar.gz"
-          tar -czf "dist/${desmume_archive}" -C "$RUNNER_TEMP/DeSmuME-Water" .
-          tar -czf "dist/${melonds_archive}" -C "$RUNNER_TEMP/melonDS-Water" .
-          tar -tzf "dist/${desmume_archive}" > "$RUNNER_TEMP/desmume-files.txt"
-          tar -tzf "dist/${melonds_archive}" > "$RUNNER_TEMP/melonds-files.txt"
-          grep -Fq 'licenses/DeSmuME-GPL-2.0-or-later.txt' "$RUNNER_TEMP/desmume-files.txt"
-          grep -Fq 'licenses/melonDS-GPL-3.0-or-later.txt' "$RUNNER_TEMP/melonds-files.txt"
-          if grep -Ei '\.(nds|dsv|sav|savestate|state|dst|ml[0-9])$' "$RUNNER_TEMP/desmume-files.txt" "$RUNNER_TEMP/melonds-files.txt"; then
-            echo "Refusing to publish emulator packages containing game data." >&2
-            exit 1
-          fi
-          (
-            cd dist
-            sha256sum "${desmume_archive}" "${melonds_archive}" > SHA256SUMS-emulators.txt
-          )
-
-      - name: Upload release emulator packages
-        uses: actions/upload-artifact@v7
-        with:
-          name: waters-edition-emulators-${{ inputs.tag }}-${{ github.run_id }}
-          path: dist/
-          if-no-files-found: error
-          retention-days: 7
+    name: Rebuild pinned Water emulators for this release
+    uses: ./.github/workflows/emulator-builds.yml
 
   publish:
-    name: Verify patch and publish draft release
     needs: build-emulators
+    name: Verify inputs and publish draft
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
-      - name: Check out trusted release tooling
+      - name: Check out the trusted workflow source
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Verify the draft release and local patch
+      - name: Verify tag ancestry, draft release and prebuilt patch
         id: verify_patch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -197,8 +63,8 @@ jobs:
 
           git fetch origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
           tag_commit="$(git rev-parse "${RELEASE_TAG}^{commit}")"
-          git merge-base --is-ancestor "${tag_commit}" "${GITHUB_SHA}" || {
-            echo "The requested tag must point to a commit already contained in main." >&2
+          [[ "${tag_commit}" == "${GITHUB_SHA}" ]] || {
+            echo "The requested tag must point exactly to the main commit selected for this release." >&2
             exit 1
           }
 
@@ -210,12 +76,12 @@ jobs:
 
           asset_count="$(jq '.assets | length' <<<"${release_json}")"
           [[ "${asset_count}" == "1" ]] || {
-            echo "The draft release must contain exactly one prebuilt .xdelta patch." >&2
+            echo "The draft release must contain only one prebuilt .xdelta asset." >&2
             exit 1
           }
           patch_name="$(jq -r '.assets[0].name' <<<"${release_json}")"
-          [[ "${patch_name}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*\.xdelta$ ]] || {
-            echo "The release patch name must be a simple .xdelta filename." >&2
+          [[ "${patch_name}" == "waters-edition.xdelta" ]] || {
+            echo "Name the single locally verified patch asset exactly waters-edition.xdelta." >&2
             exit 1
           }
 
@@ -248,37 +114,55 @@ jobs:
           echo "patch_name=${patch_name}" >> "${GITHUB_OUTPUT}"
           echo "release_id=$(jq -r '.id' <<<"${release_json}")" >> "${GITHUB_OUTPUT}"
 
-      - name: Download the emulator packages built for this tag
+      - name: Download the two verified emulator build artifacts
         uses: actions/download-artifact@v7
         with:
-          name: waters-edition-emulators-${{ inputs.tag }}-${{ github.run_id }}
-          path: "${{ runner.temp }}/emulator-packages"
+          name: waters-edition-desmume-linux-x86_64-${{ github.sha }}
+          path: ${{ runner.temp }}/emulators/desmume
 
-      - name: Package tagged site and tool sources
+      - name: Download the verified melonDS build artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: waters-edition-melonds-linux-x86_64-${{ github.sha }}
+          path: ${{ runner.temp }}/emulators/melonds
+
+      - name: Package files from the tag without executing tag code
         env:
           RELEASE_TAG: ${{ inputs.tag }}
           TAG_COMMIT: ${{ steps.verify_patch.outputs.tag_commit }}
+          PATCH_NAME: ${{ steps.verify_patch.outputs.patch_name }}
         run: |
           set -Eeuo pipefail
           tag_source="${RUNNER_TEMP}/tag-source"
+          patch_dir="${RUNNER_TEMP}/verified-patch"
           mkdir -p "${tag_source}" dist
+
           git archive --format=tar "${TAG_COMMIT}" docs media linux | tar -xf - -C "${tag_source}"
 
           site_archive="waters-edition-${RELEASE_TAG}-site.tar.gz"
           linux_archive="waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"
-          desmume_archive="waters-edition-desmume-0.9.13-gtk3-linux-x86_64-${RELEASE_TAG}.tar.gz"
-          melonds_archive="waters-edition-melonds-1.1-8mib-linux-x86_64-${RELEASE_TAG}.tar.gz"
-
           tar -czf "dist/${site_archive}" -C "${tag_source}" docs media
           tar -czf "dist/${linux_archive}" -C "${tag_source}" linux
-          install -m 0644 "${RUNNER_TEMP}/emulator-packages/${desmume_archive}" "dist/${desmume_archive}"
-          install -m 0644 "${RUNNER_TEMP}/emulator-packages/${melonds_archive}" "dist/${melonds_archive}"
 
-          patch_dir="${RUNNER_TEMP}/verified-patch"
-          {
-            (cd "${patch_dir}" && sha256sum "${{ steps.verify_patch.outputs.patch_name }}")
-            (cd dist && sha256sum "${site_archive}" "${linux_archive}" "${desmume_archive}" "${melonds_archive}")
-          } > dist/SHA256SUMS.txt
+          desmume_source="${RUNNER_TEMP}/emulators/desmume"
+          melonds_source="${RUNNER_TEMP}/emulators/melonds"
+          desmume_build_archive="$(find "${desmume_source}" -maxdepth 1 -type f -name 'waters-edition-desmume-0.9.13-gtk3-linux-x86_64-*.tar.gz' -print -quit)"
+          melonds_build_archive="$(find "${melonds_source}" -maxdepth 1 -type f -name 'waters-edition-melonds-1.1-8mib-linux-x86_64-*.tar.gz' -print -quit)"
+          [[ -n "${desmume_build_archive}" && -f "${desmume_build_archive}" ]]
+          [[ -n "${melonds_build_archive}" && -f "${melonds_build_archive}" ]]
+          desmume_release="waters-edition-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"
+          melonds_release="waters-edition-melonds-1.1-8mib-linux-x86_64.tar.gz"
+          cp -- "${desmume_build_archive}" "dist/${desmume_release}"
+          cp -- "${melonds_build_archive}" "dist/${melonds_release}"
+
+          (
+            cd "${patch_dir}"
+            sha256sum -- "${PATCH_NAME}"
+          ) > dist/SHA256SUMS.txt
+          (
+            cd dist
+            sha256sum -- "${site_archive}" "${linux_archive}" "${desmume_release}" "${melonds_release}"
+          ) >> dist/SHA256SUMS.txt
 
       - name: Upload without replacing existing release assets
         env:
@@ -287,24 +171,13 @@ jobs:
         run: |
           set -Eeuo pipefail
           release_assets="$(gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name')"
-          for asset in \
-            "waters-edition-${RELEASE_TAG}-site.tar.gz" \
-            "waters-edition-${RELEASE_TAG}-linux-tools.tar.gz" \
-            "waters-edition-desmume-0.9.13-gtk3-linux-x86_64-${RELEASE_TAG}.tar.gz" \
-            "waters-edition-melonds-1.1-8mib-linux-x86_64-${RELEASE_TAG}.tar.gz" \
-            "SHA256SUMS.txt"; do
+          for asset in             "waters-edition-${RELEASE_TAG}-site.tar.gz"             "waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "waters-edition-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"             "waters-edition-melonds-1.1-8mib-linux-x86_64.tar.gz"             "SHA256SUMS.txt"; do
             if grep -Fxq -- "${asset}" <<<"${release_assets}"; then
               echo "Refusing to replace existing release asset: ${asset}" >&2
               exit 1
             fi
           done
-          gh release upload "${RELEASE_TAG}" \
-            "dist/waters-edition-${RELEASE_TAG}-site.tar.gz" \
-            "dist/waters-edition-${RELEASE_TAG}-linux-tools.tar.gz" \
-            "dist/waters-edition-desmume-0.9.13-gtk3-linux-x86_64-${RELEASE_TAG}.tar.gz" \
-            "dist/waters-edition-melonds-1.1-8mib-linux-x86_64-${RELEASE_TAG}.tar.gz" \
-            "dist/SHA256SUMS.txt" \
-            --repo "${GITHUB_REPOSITORY}"
+          gh release upload "${RELEASE_TAG}"             "dist/waters-edition-${RELEASE_TAG}-site.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "dist/waters-edition-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"             "dist/waters-edition-melonds-1.1-8mib-linux-x86_64.tar.gz"             "dist/SHA256SUMS.txt"             --repo "${GITHUB_REPOSITORY}"
 
       - name: Publish the verified draft release
         env:
@@ -318,16 +191,11 @@ jobs:
           notes_file="${RUNNER_TEMP}/release-notes.md"
           git show "${TAG_COMMIT}:CHANGELOG.md" > "${changelog_file}"
           if ! python scripts/extract_release_notes.py "${RELEASE_TAG}" "${changelog_file}" > "${notes_file}"; then
-            gh api --method POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
-              -f tag_name="${RELEASE_TAG}" \
-              --jq '.body' > "${notes_file}"
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes"               -f tag_name="${RELEASE_TAG}"               --jq '.body' > "${notes_file}"
           fi
           [[ -s "${notes_file}" ]] || {
             echo "Release notes generation returned an empty document." >&2
             exit 1
           }
           release_notes="$(cat "${notes_file}")"
-          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" \
-            -F draft=false \
-            -f "name=Water's Edition ${RELEASE_TAG}" \
-            -f "body=${release_notes}"
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}"             -F draft=false             -f "name=Water's Edition ${RELEASE_TAG}"             -f "body=${release_notes}"
