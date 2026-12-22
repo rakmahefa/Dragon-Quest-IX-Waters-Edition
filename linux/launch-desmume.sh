@@ -15,7 +15,7 @@ if [[ ! -x "$EMULATOR" ]]; then
   echo "Dedicated Water DeSmuME binary not found: $EMULATOR" >&2
   echo "Build it with linux/build-desmume-water.sh, then pass the build directory" >&2
   echo "to linux/setup-desmume.sh using --emulator-build." >&2
-  echo "The stock Linux GTK2 DeSmuME 0.9.13 binary does not support --console-type." >&2
+  echo "Use the dedicated Water GTK3 build; stock distro builds may not expose the required 8 MiB debug-console map." >&2
   exit 1
 fi
 
