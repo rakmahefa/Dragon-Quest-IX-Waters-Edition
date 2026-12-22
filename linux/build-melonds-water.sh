@@ -119,7 +119,46 @@ if [[ -f "$desktop_file" ]]; then
   sed -i 's/^Exec=melonDS\([[:space:]]\|$\)/Exec=melonDS-water\1/' "$desktop_file"
 fi
 
+[[ -f "$source_dir/LICENSE" ]] || {
+  echo "Upstream melonDS GPL license file is missing." >&2
+  exit 1
+}
+mkdir -p "$stage_dir/licenses"
+install -m 0644 "$source_dir/LICENSE" \
+  "$stage_dir/licenses/melonDS-GPL-3.0-or-later.txt"
 install -m 0755 "$SCRIPT_DIR/launch-melonds.sh" "$stage_dir/launch-melonds.sh"
+install -m 0755 "$SCRIPT_DIR/setup-melonds-game.sh" "$stage_dir/setup-melonds-game.sh"
+
+cat > "$stage_dir/SOURCE-PROVENANCE.txt" <<PROVENANCE
+Emulator: melonDS Water 8 MiB
+Upstream repository: $REPO_URL
+Upstream tag: $RELEASE_TAG
+Upstream commit: $PINNED_COMMIT
+Water modification: $SCRIPT_DIR/melonds-water-8mib.patch
+Water patch SHA-256: $(sha256sum "$patch_file" | awk '{print $1}')
+Build script: linux/build-melonds-water.sh
+Launcher: linux/launch-melonds.sh
+ROM preparation helper: linux/setup-melonds-game.sh
+License: GPL-3.0-or-later (licenses/melonDS-GPL-3.0-or-later.txt)
+Corresponding upstream source: https://github.com/melonDS-emu/melonDS/tree/$PINNED_COMMIT
+PROVENANCE
+
+cat > "$stage_dir/README-WATER.txt" <<'README'
+Water's Edition — dedicated melonDS 8 MiB package
+
+This package contains the Water-patched melonDS executable and launch/setup
+helpers. It does not contain a game ROM, patch, BIOS, firmware or save file.
+
+To prepare Water.nds from your own clean European dump and Water patch:
+  ./setup-melonds-game.sh --rom CLEAN.nds --patch WATER.xdelta --output "$PWD"
+
+Then launch:
+  ./launch-melonds.sh
+
+The portable configuration selects DS mode and software rendering. JIT is
+disabled in the compiled emulator. See SOURCE-PROVENANCE.txt and licenses/.
+README
+
 cat > "$stage_dir/BUILD-MELONDS-INFO.txt" <<INFO
 Water's Edition dedicated melonDS Linux build
 Upstream tag: $RELEASE_TAG
