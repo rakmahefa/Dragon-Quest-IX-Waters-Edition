@@ -1,55 +1,93 @@
-# Linux setup (first implementation)
+# Linux setup
 
-This Linux port is intentionally split by emulator because the two upstream emulators do not expose the same hardware profile.
+This Linux port has separate paths for the two emulators. It does not use the Windows HTML setup assistant.
 
-## DeSmuME 0.9.13 — supported launcher path
+## DeSmuME 0.9.13
 
-The launcher supports a native DeSmuME executable installed by the Linux distribution. Install DeSmuME and `xdelta3` with your package manager. On Debian/Ubuntu, for example:
+Install a native Linux build of DeSmuME 0.9.13 (or a compatible build whose command-line help includes the options below) and xdelta3. On Debian/Ubuntu:
 
-```sh
+~~~sh
 sudo apt install desmume xdelta3
-```
+desmume --help
+~~~
 
-Prepare the game from your own clean European YDQP revision 0 dump and a Water's Edition xdelta patch:
+The build must accept --console-type DEBUG and --3d-render SW. The first selects DeSmuME's debug-console profile; the second selects the software 3D renderer. The launcher intentionally does not pass --jit-enable, so JIT remains disabled.
 
-```sh
+Prepare Water.nds from your own clean European YDQP revision 0 dump and the published xdelta patch:
+
+~~~sh
 ./linux/setup-desmume.sh \
   --rom /path/to/clean.nds \
   --patch /path/to/DQIX-Waters-Edition-v0.11.4.xdelta \
-  --output "$HOME/Games/Waters-Edition"
-```
+  --output "$HOME/Games/Waters-Edition-DeSmuME"
+~~~
 
-The clean ROM must match the SHA-256 already required by `source/build.py`. The default patched-output hash is Build 129. For a deliberately customized patch, provide its known result hash explicitly with `--expected-output-sha256`.
+Launch:
 
-Launch the prepared copy:
+~~~sh
+"$HOME/Games/Waters-Edition-DeSmuME/launch-desmume.sh"
+~~~
 
-```sh
-"$HOME/Games/Waters-Edition/launch-desmume.sh"
-```
+This installation redirects HOME and XDG_CONFIG_HOME/DATA_HOME/CACHE_HOME to a per-game profile. DeSmuME's Linux configuration, save files and savestates therefore remain separate from the user's normal profile. Flatpak is not handled by this launcher because its filesystem sandbox requires a separate wrapper and test pass.
 
-The launcher invokes DeSmuME with `--console-type DEBUG` and `--3d-render SW`. The DeSmuME 0.9.13 command-line parser defines `DEBUG` as the debug-console profile; it also leaves JIT disabled unless the `--jit-enable` option is explicitly supplied. A per-game `HOME` and XDG directory set keeps this installation's configuration and saves out of the user's normal DeSmuME profile.
+## melonDS 1.1 — dedicated Water 8 MiB build
 
-`WATERS_DESMUME_BIN=/absolute/path/to/desmume` can select a non-standard executable. `WATERS_PROFILE_DIR=/path/to/profile` can move the isolated profile. Flatpak is not wired into this first launcher: its filesystem permissions and sandbox profile need a dedicated, tested wrapper.
+Do not use the stock upstream Linux melonDS binary with Water.nds. The standard DS memory mask is 4 MiB. This repository provides a source-build path that creates a dedicated Water-compatible binary:
 
-## melonDS 1.1 — compatibility work still required
+- Pins upstream melonDS 1.1 to commit 068ef39083b4983819ee4ee25c748ff4be59f049.
+- Applies linux/melonds-water-8mib.patch to change the DS main-RAM mask from 4 MiB to 8 MiB. It does not switch the machine into DSi mode.
+- Verifies that the source still allocates 16 MiB of backing RAM and that ARM7's memory classifier recognises the second 8 MiB window.
+- Compiles with ENABLE_JIT=OFF, so JIT cannot be enabled accidentally.
+- Creates a portable directory beside the executable with DS mode and software rendering selected.
 
-Official Linux builds of melonDS 1.1 exist for Ubuntu x86_64/ARM64 and as AppImages for x86_64/ARM64. However, the upstream 1.1 configuration and frontend expose DS and DSi console types; they do not expose DeSmuME's `DEBUG` console type or an equivalent Water 8 MiB profile. Merely downloading the official Linux binary and launching `Water.nds` would therefore not reproduce the currently documented Water setup.
+### Build dependencies
 
-Do not treat stock melonDS 1.1 on Linux as a supported Water's Edition configuration yet. The remaining work is to recover/port the emulator-side 8 MiB modification currently applied by the upstream HTML assistant, or implement and regression-test an equivalent source-level melonDS change for Linux. This requires the assistant's source or a precise, reproducible description of its binary transformation. Until then this port marks melonDS Linux as blocked rather than silently launching an incompatible setup.
+Follow the official melonDS 1.1 Linux build dependencies. On Ubuntu 24.04, for example:
 
-Relevant upstream references:
+~~~sh
+sudo apt update
+sudo apt install cmake extra-cmake-modules libcurl4-gnutls-dev libpcap0.8-dev \
+  libsdl2-dev libarchive-dev libenet-dev libzstd-dev libfaad-dev \
+  qt6-base-dev qt6-base-private-dev qtmultimedia6-dev qt6-svg-dev
+~~~
 
-- [melonDS 1.1 release assets](https://github.com/melonDS-emu/melonDS/releases/tag/1.1)
-- [melonDS 1.1 configuration implementation](https://github.com/melonDS-emu/melonDS/blob/1.1/src/frontend/qt_sdl/Config.cpp)
-- [DeSmuME 0.9.13 Linux build guide](https://wiki.desmume.org/index.php?title=Installing_DeSmuME_from_source_on_Linux)
-- [DeSmuME 0.9.13 command-line options](https://github.com/TASEmulators/desmume/blob/release_0_9_13/desmume/src/commandline.cpp)
+For Ubuntu 22.04, Fedora, Arch Linux or Qt 5, use the package list in the upstream [melonDS 1.1 BUILD.md](https://github.com/melonDS-emu/melonDS/blob/1.1/BUILD.md). The build script does not install system dependencies or change system configuration.
 
-## Tests
+### Build and prepare the game
 
-Run the local shell checks with:
+Build the emulator into a new per-game directory:
 
-```sh
+~~~sh
+./linux/build-melonds-water.sh --output "$HOME/Games/Waters-Edition-melonDS"
+~~~
+
+Then prepare the game using your own clean dump and xdelta patch:
+
+~~~sh
+./linux/setup-melonds-game.sh \
+  --rom /path/to/clean.nds \
+  --patch /path/to/DQIX-Waters-Edition-v0.11.4.xdelta \
+  --output "$HOME/Games/Waters-Edition-melonDS"
+~~~
+
+To import an existing melonDS raw save, add --save /path/to/Water.sav. Only a raw 64 KiB save is accepted by this initial script; DeSmuME .dsv files are not copied blindly.
+
+Launch:
+
+~~~sh
+"$HOME/Games/Waters-Edition-melonDS/launch-melonds.sh"
+~~~
+
+melonDS uses its portable directory for configuration. The game save is Water.sav beside Water.nds. Keep the game folder and any imported save private.
+
+## Verification
+
+Run the local shell checks:
+
+~~~sh
 ./linux/tests/run.sh
-```
+~~~
 
-The launcher test uses a fake emulator executable. It verifies the DEBUG console and software-renderer flags, ROM argument, and per-game XDG profile isolation without requiring a GUI or ROM. The setup test mocks xdelta and SHA-256 tools; it validates packaging logic but does not test a real patch application.
+The DeSmuME and melonDS launcher tests use fake emulator executables. The setup tests mock xdelta3 and sha256sum and verify output hashes, save handling, no-overwrite behavior and that private source inputs are not copied. The melonDS patch test applies the source patch to a small fixture matching the pinned upstream code.
+
+These tests do not replace a full melonDS Qt/SDL compile or an in-game play test. The build script performs a pinned-source check and validates the memory-map assumptions before compiling; the full GUI build still needs to be run on a Linux host with the dependencies above.
