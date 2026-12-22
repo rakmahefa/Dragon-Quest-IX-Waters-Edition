@@ -28,15 +28,17 @@ def extract(tag: str, changelog: str) -> str:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        print("Usage: extract_release_notes.py vX.Y.Z", file=sys.stderr)
+    if len(sys.argv) not in (2, 3):
+        print("Usage: extract_release_notes.py vX.Y.Z [CHANGELOG.md]", file=sys.stderr)
         return 2
     tag = sys.argv[1]
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
         print(f"Invalid release tag: {tag}", file=sys.stderr)
         return 2
+    changelog_path = Path(sys.argv[2]) if len(sys.argv) == 3 else Path("CHANGELOG.md")
     try:
-        print(extract(tag, Path("CHANGELOG.md").read_text(encoding="utf-8")))
+        changelog = changelog_path.read_text(encoding="utf-8")
+        print(extract(tag, changelog))
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
