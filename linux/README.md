@@ -12,7 +12,7 @@ On Debian/Ubuntu, install the native compiler and GTK3/SDL development dependenc
 
 ~~~sh
 sudo apt update
-sudo apt install build-essential git meson ninja-build pkg-config \
+sudo apt install build-essential git meson ninja-build pkg-config gettext intltool \
   libgtk-3-dev libglib2.0-dev libsdl2-dev libpcap-dev zlib1g-dev \
   libx11-dev libgl1-mesa-dev libglu1-mesa-dev
 ~~~
