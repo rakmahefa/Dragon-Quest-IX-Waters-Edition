@@ -103,7 +103,7 @@ jobs:
             build-essential git cmake ninja-build extra-cmake-modules pkg-config \
             libcurl4-gnutls-dev libpcap0.8-dev libsdl2-dev libarchive-dev \
             libenet-dev libzstd-dev libfaad-dev qt6-base-dev qt6-base-private-dev \
-            qtmultimedia6-dev qt6-svg-dev xvfb xauth file binutils
+            qt6-multimedia-dev qt6-svg-dev xvfb xauth file binutils
 
       - name: Build the pinned Water 8 MiB emulator
         run: |
