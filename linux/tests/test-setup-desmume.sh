@@ -29,14 +29,24 @@ chmod +x "$TMP/bin/xdelta3" "$TMP/bin/sha256sum"
 
 printf 'fake source rom' > "$TMP/clean.nds"
 printf 'fake xdelta patch' > "$TMP/patch.xdelta"
+printf 'existing DeSmuME save' > "$TMP/Water.dsv"
 PATH="$TMP/bin:$PATH" "$ROOT/setup-desmume.sh" \
   --rom "$TMP/clean.nds" \
   --patch "$TMP/patch.xdelta" \
+  --save "$TMP/Water.dsv" \
   --output "$TMP/output"
 
 [[ -s "$TMP/output/Water.nds" ]] || { echo "Prepared ROM missing" >&2; exit 1; }
 [[ -x "$TMP/output/launch-desmume.sh" ]] || { echo "Launcher not executable" >&2; exit 1; }
 [[ -s "$TMP/output/BUILD-INFO.txt" ]] || { echo "Build metadata missing" >&2; exit 1; }
+[[ -s "$TMP/output/.profile/desmume/config/desmume/Water.dsv" ]] || {
+  echo "DeSmuME save was not imported into the isolated XDG profile" >&2
+  exit 1
+}
+cmp -s "$TMP/Water.dsv" "$TMP/output/.profile/desmume/config/desmume/Water.dsv" || {
+  echo "Imported DeSmuME save differs from the input" >&2
+  exit 1
+}
 [[ ! -e "$TMP/output/clean.nds" && ! -e "$TMP/output/patch.xdelta" ]] || { echo "Private inputs were copied into output" >&2; exit 1; }
 
 if PATH="$TMP/bin:$PATH" "$ROOT/setup-desmume.sh" \
