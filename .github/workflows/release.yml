@@ -1,0 +1,164 @@
+name: Publish verified release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag with a GitHub draft release
+        required: true
+        type: string
+      patch_sha256:
+        description: SHA-256 printed by the locally verified source/build.py run
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify inputs and publish draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Verify the draft release and prebuilt patch
+        id: verify_patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          EXPECTED_PATCH_SHA256: ${{ inputs.patch_sha256 }}
+        run: |
+          set -Eeuo pipefail
+          [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Tag must use vX.Y.Z." >&2
+            exit 1
+          }
+          [[ "${EXPECTED_PATCH_SHA256}" =~ ^[0-9a-fA-F]{64}$ ]] || {
+            echo "patch_sha256 must contain exactly 64 hexadecimal characters." >&2
+            exit 1
+          }
+          [[ "$(git describe --tags --exact-match HEAD)" == "${RELEASE_TAG}" ]] || {
+            echo "Checkout does not match the requested version tag." >&2
+            exit 1
+          }
+
+          release_json="$(gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --json id,tagName,isDraft,assets)"
+          jq -e --arg tag "${RELEASE_TAG}" '.tagName == $tag and .isDraft == true' <<<"${release_json}" >/dev/null || {
+            echo "Create a draft GitHub Release for this tag before running the workflow." >&2
+            exit 1
+          }
+
+          forbidden_assets="$(jq -r '.assets[].name | select(test("\\.(nds|dsv|sav|savestate|state|dst|ml[0-9])$"; "i"))' <<<"${release_json}")"
+          [[ -z "${forbidden_assets}" ]] || {
+            echo "Refusing to publish a release containing ROM/save/state assets:" >&2
+            printf '%s\n' "${forbidden_assets}" >&2
+            exit 1
+          }
+
+          patch_count="$(jq '[.assets[] | select(.name | endswith(".xdelta"))] | length' <<<"${release_json}")"
+          [[ "${patch_count}" == "1" ]] || {
+            echo "The draft release must contain exactly one prebuilt .xdelta patch." >&2
+            exit 1
+          }
+
+          patch_dir="${RUNNER_TEMP}/verified-patch"
+          mkdir -p "${patch_dir}"
+          gh release download "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --pattern '*.xdelta' --dir "${patch_dir}"
+          mapfile -t patch_files < <(find "${patch_dir}" -maxdepth 1 -type f -name '*.xdelta' -print)
+          [[ "${#patch_files[@]}" -eq 1 ]] || {
+            echo "Expected exactly one downloaded .xdelta asset." >&2
+            exit 1
+          }
+          patch_path="${patch_files[0]}"
+          patch_name="$(basename "${patch_path}")"
+          actual_sha256="$(sha256sum -- "${patch_path}" | awk '{print $1}')"
+          [[ "${actual_sha256}" == "${EXPECTED_PATCH_SHA256,,}" ]] || {
+            echo "Patch SHA-256 does not match the locally supplied value." >&2
+            exit 1
+          }
+          python - "${patch_path}" <<'PY'
+          from pathlib import Path
+          import sys
+
+          patch = Path(sys.argv[1])
+          with patch.open("rb") as stream:
+              header = stream.read(5)
+          if header != bytes.fromhex("d6 c3 c4 00 00"):
+              raise SystemExit("The supplied file does not have the expected VCDIFF header.")
+          print(f"Verified patch container: {patch.name}")
+          PY
+
+          echo "patch_path=${patch_path}" >> "${GITHUB_OUTPUT}"
+          echo "patch_name=${patch_name}" >> "${GITHUB_OUTPUT}"
+          echo "release_id=$(jq -r '.id' <<<"${release_json}")" >> "${GITHUB_OUTPUT}"
+
+      - name: Build release-only site and Linux toolkit archives
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dist
+          site_archive="waters-edition-${RELEASE_TAG}-site.tar.gz"
+          linux_archive="waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"
+          tar -czf "dist/${site_archive}" -C "${GITHUB_WORKSPACE}" docs media
+          tar -czf "dist/${linux_archive}" -C "${GITHUB_WORKSPACE}" linux
+
+          {
+            (
+              cd "$(dirname "${{ steps.verify_patch.outputs.patch_path }}")"
+              sha256sum -- "${{ steps.verify_patch.outputs.patch_name }}"
+            )
+            (
+              cd dist
+              sha256sum -- "${site_archive}" "${linux_archive}"
+            )
+          } > dist/SHA256SUMS.txt
+
+      - name: Upload without replacing existing release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -Eeuo pipefail
+          release_assets="$(gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name')"
+          for asset in             "waters-edition-${RELEASE_TAG}-site.tar.gz"             "waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "SHA256SUMS.txt"; do
+            if grep -Fxq -- "${asset}" <<<"${release_assets}"; then
+              echo "Refusing to replace existing release asset: ${asset}" >&2
+              exit 1
+            fi
+          done
+          gh release upload "${RELEASE_TAG}"             "dist/waters-edition-${RELEASE_TAG}-site.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "dist/SHA256SUMS.txt"             --repo "${GITHUB_REPOSITORY}"
+
+      - name: Publish the verified draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_ID: ${{ steps.verify_patch.outputs.release_id }}
+        run: |
+          set -Eeuo pipefail
+          notes_file="${RUNNER_TEMP}/release-notes.md"
+          if ! python scripts/extract_release_notes.py "${RELEASE_TAG}" > "${notes_file}"; then
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes"               -f tag_name="${RELEASE_TAG}"               --jq '.body' > "${notes_file}"
+          fi
+          [[ -s "${notes_file}" ]] || {
+            echo "Release notes generation returned an empty document." >&2
+            exit 1
+          }
+          release_notes="$(cat "${notes_file}")"
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}"             -f draft=false             -f "name=Water's Edition ${RELEASE_TAG}"             -f "body=${release_notes}"
