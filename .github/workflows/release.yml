@@ -14,7 +14,7 @@ on:
 
 permissions:
   actions: read
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ inputs.tag }}
@@ -24,12 +24,16 @@ jobs:
   build-emulators:
     name: Rebuild pinned Water emulators for this release
     uses: ./.github/workflows/emulator-builds.yml
+    with:
+      release_tag: ${{ inputs.tag }}
 
   publish:
     needs: build-emulators
     name: Verify inputs and publish draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - name: Check out the trusted workflow source
         uses: actions/checkout@v7
@@ -50,7 +54,7 @@ jobs:
             echo "Run this workflow from the main branch." >&2
             exit 1
           }
-          [[ "${RELEASE_TAG}" =~ ^v[0-9]+.[0-9]+.[0-9]+$ ]] || {
+          [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             echo "Tag must use vX.Y.Z." >&2
             exit 1
           }
@@ -124,6 +128,21 @@ jobs:
           name: waters-edition-melonds-linux-x86_64-${{ github.sha }}
           path: ${{ runner.temp }}/emulators/melonds
 
+      - name: Set up Emscripten for the static ROM patcher
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 5.0.3
+
+      - name: Set up Node.js for the static ROM patcher
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build the browser-local patcher for the release site
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+        run: python scripts/build_rom_patcher.py
+
       - name: Package files from the tag without executing tag code
         env:
           RELEASE_TAG: ${{ inputs.tag }}
@@ -136,6 +155,8 @@ jobs:
           mkdir -p "${tag_source}" dist
 
           git archive --format=tar "${TAG_COMMIT}" docs media linux | tar -xf - -C "${tag_source}"
+          mkdir -p "${tag_source}/docs/prepare-engine"
+          cp -a docs/prepare-engine/app "${tag_source}/docs/prepare-engine/app"
 
           site_archive="waters-edition-${RELEASE_TAG}-site.tar.gz"
           linux_archive="waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"

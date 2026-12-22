@@ -116,8 +116,9 @@ def main() -> int:
             errors.append("site.css: missing responsive breakpoints")
 
     expected = {
-        "index.html", "install.html", "guides.html", "changes.html", "downloads.html",
-        "fr/index.html", "fr/install.html", "fr/guides.html", "fr/changes.html", "fr/downloads.html",
+        "index.html", "install.html", "guides.html", "changes.html", "downloads.html", "prepare.html",
+        "fr/index.html", "fr/install.html", "fr/guides.html", "fr/changes.html", "fr/downloads.html", "fr/prepare.html",
+        "prepare-engine/index.html",
     }
     for missing in sorted(expected - pages.keys()):
         errors.append(f"missing required page: {missing}")

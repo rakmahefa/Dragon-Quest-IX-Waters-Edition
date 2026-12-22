@@ -12,6 +12,7 @@
       <a href="guides.html">Guides</a>
       <a href="changes.html">Nouveautés</a>
       <a href="downloads.html" aria-current="page">Téléchargements</a>
+      <a href="prepare.html">Préparer la ROM</a>
       <a class="lang-link" href="../downloads.html" lang="en" hreflang="en">English</a>
     </nav>
   </div>
@@ -19,12 +20,13 @@
 <main class="wrap">
 <header class="page-hero"><p class="eyebrow">Téléchargements</p><h1>Récupère les fichiers.<br>Garde ton jeu chez toi.</h1><p class="lede">Télécharge les émulateurs Linux préparés pour Water depuis la dernière release du projet. Le patch du jeu reste un fichier séparé : ta propre ROM est préparée localement et n’est jamais téléversée.</p></header>
 <section class="content">
+  <div class="callout"><strong>Première release versionnée en attente.</strong> Les liens permanents ci-dessous seront actifs après la première release taguée de ce fork. En attendant, les builds des émulateurs sont disponibles comme artefacts temporaires de GitHub Actions (conservation 14 jours) dans le <a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/actions/workflows/emulator-builds.yml">workflow de compilation des émulateurs Water</a>.</div>
   <div class="grid">
     <article class="card"><span class="pill">Linux · x86_64</span><h3>DeSmuME Water GTK3</h3><p>Build dédié DeSmuME 0.9.13 avec la mémoire debug-console de Water, lanceur, profil isolé et notices GPL.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases/latest/download/waters-edition-desmume-0.9.13-gtk3-linux-x86_64.tar.gz">Télécharger DeSmuME Water →</a></article>
     <article class="card"><span class="pill">Linux · x86_64</span><h3>melonDS Water 8 Mio</h3><p>Build dédié melonDS 1.1 avec 8 Mio de RAM principale DS, JIT désactivé, profil portable DS/rendu logiciel et notices GPL.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases/latest/download/waters-edition-melonds-1.1-8mib-linux-x86_64.tar.gz">Télécharger melonDS Water →</a></article>
-    <article class="card"><span class="pill">Patch du jeu · xdelta</span><h3>Patch Water</h3><p>Télécharge uniquement le patch. L’assistant de préparation entièrement local dans le navigateur est encore en développement. Ne téléverse jamais ta ROM ni tes sauvegardes.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases/latest/download/waters-edition.xdelta">Télécharger le patch Water →</a></article>
+    <article class="card"><span class="pill">Outil dans le navigateur</span><h3>Préparer ta propre ROM</h3><p>Vérifie ton jeu européen propre et applique localement le patch Water v0.11.4. La ROM sélectionnée n’est jamais téléversée sur un serveur.</p><a href="prepare.html">Ouvrir la préparation locale →</a></article>
     <article class="card"><span class="pill">Sommes de contrôle</span><h3>Vérifier les téléchargements</h3><p>Chaque release contient SHA256SUMS.txt, qui couvre le patch, les deux émulateurs, le site et l’archive des outils Linux.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases/latest">Voir la dernière release et ses sommes →</a></article>
-    <article class="card"><span class="pill">Référence amont</span><h3>Fichiers de référence · v0.11.4</h3><p>L’assistant d’installation et le patch xdelta utilisés par les instructions actuelles sont toujours fournis par le projet original de Water. Ce ne sont pas des artefacts publiés par ce fork.</p><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/tag/v0.11.4">Ouvrir la release amont v0.11.4 →</a></article>
+    <article class="card"><span class="pill">Patch amont</span><h3>Patch du jeu vérifié · v0.11.4</h3><p>En attendant un patch publié par ce fork, télécharge le fichier xdelta du projet original. Le patcher local en vérifie le SHA-256.</p><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/DQIX-Waters-Edition-v0.11.4.xdelta">Télécharger le patch amont v0.11.4 →</a></article>
     <article class="card"><span class="pill">Open source</span><h3>Scripts et code source</h3><p>Consulte les scripts de compilation Linux, les correctifs de mémoire, les tests et le code utilisé pour modifier le jeu.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition">Parcourir le dépôt →</a></article>
   </div>
   <h2>Ce qui reste sur ta machine</h2>

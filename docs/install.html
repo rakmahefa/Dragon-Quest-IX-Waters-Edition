@@ -15,6 +15,7 @@
       <a href="guides.html">Guides</a>
       <a href="changes.html">Changes</a>
       <a href="downloads.html">Downloads</a>
+      <a href="prepare.html">Prepare ROM</a>
       <a class="lang-link" href="fr/install.html" lang="fr" hreflang="fr">Français</a>
     </nav>
   </div>
@@ -33,13 +34,16 @@
     </ol>
     <p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/INSTALL.md">Full Windows instructions and SHA-256 reference →</a></p>
 
+    <h2>Prepare the game locally</h2>
+    <p>Use the <a href="prepare.html">browser-local ROM patcher</a> with your own clean European game file and the verified xdelta patch. The page checks the input and output hashes and does not upload your ROM.</p>
+
     <h2>Linux</h2>
-    <p>Linux support is an initial source-build path. It does not reuse Windows emulator archives. Build the dedicated emulator, then prepare the game folder using your own clean dump and the xdelta patch from the current upstream reference release.</p>
+    <p>For Linux x86_64, download the prebuilt Water emulator packages from this fork’s <a href="downloads.html">Releases page</a>. The DeSmuME package contains the dedicated GTK3 build with the Water debug-console map; the melonDS package contains the 8 MiB DS build with JIT disabled. Extract each package to a private folder, then follow its included README and launcher instructions.</p>
     <div class="grid">
-      <article class="card"><span class="pill">GTK 3.24+</span><span class="pill">Meson / Ninja</span><h3>DeSmuME 0.9.13</h3><p>Builds the native GTK3 frontend with the Water debug-console memory map enabled. The launcher uses an isolated XDG profile with JIT off and software 3D rendering.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md">Build and setup commands →</a></article>
-      <article class="card"><span class="pill">melonDS 1.1</span><span class="pill">8 MiB DS RAM</span><h3>Dedicated melonDS build</h3><p>Compiles the pinned source with the 8 MiB DS memory window and JIT disabled. Keep its portable configuration directory beside the executable.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md#melonds-11--dedicated-water-8-mib-build">Build and setup commands →</a></article>
+      <article class="card"><span class="pill">GTK 3.24+</span><span class="pill">Meson / Ninja</span><h3>DeSmuME 0.9.13</h3><p>The prebuilt release package includes the native GTK3 executable, Water debug-console memory map, isolated-profile launcher, setup helper and GPL license notice.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md">Build and setup commands →</a></article>
+      <article class="card"><span class="pill">melonDS 1.1</span><span class="pill">8 MiB DS RAM</span><h3>Dedicated melonDS build</h3><p>The prebuilt release package includes the Water 8 MiB DS executable, JIT disabled, portable DS/software-rendering profile, launcher, setup helper and GPL license notice.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md#melonds-11--dedicated-water-8-mib-build">Build and setup commands →</a></article>
     </div>
-    <div class="callout"><strong>Linux support limits.</strong> The source-build scripts are intended for a native desktop Linux environment. Flatpak packaging and a comprehensive distribution/architecture matrix are not yet provided. Check the Linux guide for required development packages and verification scope.</div>
+    <div class="callout"><strong>Linux support limits.</strong> The current prebuilt packages target Linux x86_64. ARM64 packages will be listed only after native build and launch validation. Flatpak and a broad distribution matrix are not yet provided. The source build scripts remain available for contributors who want to reproduce the builds.</div>
     <h2>Save safety</h2>
     <ul>
       <li>Save in-game and close the emulator before updating.</li>
