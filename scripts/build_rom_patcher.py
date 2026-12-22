@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ENGINE_DEST = ROOT / "docs" / "prepare-engine"
+DEFAULT_ENGINE_DEST = ROOT / "docs" / "prepare-engine" / "app"
 UPSTREAM = "https://github.com/kotcrab/xdelta-wasm.git"
 UPSTREAM_COMMIT = "007c6b45ef10ac4121aff3dfa445ab47c78c60cd"
 XDELTA_COMMIT = "0525275fe4b553a10f38e455d30c60dc6ed9b45d"
