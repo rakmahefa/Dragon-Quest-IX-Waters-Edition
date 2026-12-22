@@ -121,7 +121,7 @@ Emulator: DeSmuME Water GTK3
 Upstream repository: $REPO_URL
 Upstream tag: $RELEASE_TAG
 Upstream commit: $PINNED_COMMIT
-Water modification: $SCRIPT_DIR/desmume-water-debug-console.patch
+Water modification: linux/desmume-water-debug-console.patch
 Water patch SHA-256: $(sha256sum "$patch_file" | awk '{print $1}')
 Build script: linux/build-desmume-water.sh
 Launcher: linux/launch-desmume.sh
