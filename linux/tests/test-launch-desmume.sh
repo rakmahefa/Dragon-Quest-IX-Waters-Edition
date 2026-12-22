@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/package/bin"
@@ -22,16 +22,16 @@ WATERS_TEST_ENV="$TMP/env" \
   "$TMP/package/launch-desmume.sh" "$TMP/Water.nds"
 
 mapfile -t args < "$TMP/args"
-[[ "\${#args[@]}" == "1" && "\${args[0]}" == "$TMP/Water.nds" ]] || {
+[[ "${#args[@]}" == "1" && "${args[0]}" == "$TMP/Water.nds" ]] || {
   echo "Launcher should pass only the ROM path; it must not use unsupported GTK2 console flags." >&2
   exit 1
 }
 
 mapfile -t env_lines < "$TMP/env"
-[[ "\${env_lines[0]}" == "$TMP/profile/home" ]] || { echo "HOME is not isolated" >&2; exit 1; }
-[[ "\${env_lines[1]}" == "$TMP/profile/config" ]] || { echo "XDG_CONFIG_HOME is not isolated" >&2; exit 1; }
-[[ "\${env_lines[2]}" == "$TMP/profile/data" ]] || { echo "XDG_DATA_HOME is not isolated" >&2; exit 1; }
-[[ "\${env_lines[3]}" == "$TMP/profile/cache" ]] || { echo "XDG_CACHE_HOME is not isolated" >&2; exit 1; }
+[[ "${env_lines[0]}" == "$TMP/profile/home" ]] || { echo "HOME is not isolated" >&2; exit 1; }
+[[ "${env_lines[1]}" == "$TMP/profile/config" ]] || { echo "XDG_CONFIG_HOME is not isolated" >&2; exit 1; }
+[[ "${env_lines[2]}" == "$TMP/profile/data" ]] || { echo "XDG_DATA_HOME is not isolated" >&2; exit 1; }
+[[ "${env_lines[3]}" == "$TMP/profile/cache" ]] || { echo "XDG_CACHE_HOME is not isolated" >&2; exit 1; }
 
 grep -Fq 'JIT_Enabled=false' "$TMP/profile/config/desmume/config.cfg" || {
   echo "JIT is not explicitly disabled in the isolated profile." >&2
