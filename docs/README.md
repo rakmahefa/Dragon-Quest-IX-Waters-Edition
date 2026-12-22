@@ -16,7 +16,7 @@ The site is plain HTML and CSS. It has no Node, Ruby or third-party build depend
 
 ## GitHub Pages
 
-After merging the site branch, select **Deploy from a branch**, branch `main`, folder `/docs` in the repository's Settings → Pages. The expected project URL is:
+The site source is the `docs/` directory on `main`. With the Actions deployment workflow, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The expected project URL is:
 
 https://rakmahefa.github.io/Dragon-Quest-IX-Waters-Edition/
 
