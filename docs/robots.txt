@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rakmahefa.github.io/Dragon-Quest-IX-Waters-Edition/sitemap.xml

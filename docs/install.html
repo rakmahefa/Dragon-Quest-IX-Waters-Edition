@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation — Water’s Edition</title>
+<meta name="description" content="Install Water’s Edition on Windows or Linux while keeping your original game and saves private.">
+<link rel="stylesheet" href="assets/site.css"><meta name="theme-color" content="#f6f3ea">
+</head><body>
+<div class="announcement"><div class="wrap">Back up your in-game save before updating. Keep old emulator save states separate.</div></div>
+<header class="site-header">
+  <div class="wrap navbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">W</span><span>Water’s Edition<small>Dragon Quest IX · Fan project</small></span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="install.html" aria-current="page">Install</a>
+      <a href="guides.html">Guides</a>
+      <a href="changes.html">Changes</a>
+      <a href="downloads.html">Downloads</a>
+      <a class="lang-link" href="fr/install.html" lang="fr" hreflang="fr">Français</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <header class="page-hero"><p class="eyebrow">Installation guide</p><h1>Set up your own copy.</h1><p class="lede">Water’s Edition is prepared locally from an original European game dump and the mod patch. The project does not distribute the game ROM or player saves.</p></header>
+  <div class="content">
+    <div class="callout"><strong>Before you begin.</strong> Use an unmodified European Dragon Quest IX dump (YDQP, revision 0). Keep a backup of your in-game save, close the emulator before copying it and avoid reusing old emulator save states after updating.</div>
+    <h2>Windows x64</h2>
+    <p>The current reference setup assistant is an HTML file from the original Water project. It runs locally in Chrome or Edge; select your clean game, an emulator ZIP and optionally a copy of your save. Extract the generated ZIP to a new permanent folder before launching <code>Water.nds</code>.</p>
+    <ol>
+      <li>Open the <a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/tag/v0.11.4">upstream v0.11.4 release</a> and download the setup assistant.</li>
+      <li>Supply your own clean European game and either DeSmuME 0.9.13 x64 or melonDS 1.1 x64 using the assistant’s instructions.</li>
+      <li>Optionally import a copy of your existing in-game save. Do not use an old save state as a substitute.</li>
+      <li>Prepare the output, extract it into a new folder and launch <code>Water.nds</code> with the matching emulator.</li>
+    </ol>
+    <p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/INSTALL.md">Full Windows instructions and SHA-256 reference →</a></p>
+
+    <h2>Linux</h2>
+    <p>Linux support is an initial source-build path. It does not reuse Windows emulator archives. Build the dedicated emulator, then prepare the game folder using your own clean dump and the xdelta patch from the current upstream reference release.</p>
+    <div class="grid">
+      <article class="card"><span class="pill">GTK 3.24+</span><span class="pill">Meson / Ninja</span><h3>DeSmuME 0.9.13</h3><p>Builds the native GTK3 frontend with the Water debug-console memory map enabled. The launcher uses an isolated XDG profile with JIT off and software 3D rendering.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md">Build and setup commands →</a></article>
+      <article class="card"><span class="pill">melonDS 1.1</span><span class="pill">8 MiB DS RAM</span><h3>Dedicated melonDS build</h3><p>Compiles the pinned source with the 8 MiB DS memory window and JIT disabled. Keep its portable configuration directory beside the executable.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/linux/README.md#melonds-11--dedicated-water-8-mib-build">Build and setup commands →</a></article>
+    </div>
+    <div class="callout"><strong>Linux support limits.</strong> The source-build scripts are intended for a native desktop Linux environment. Flatpak packaging and a comprehensive distribution/architecture matrix are not yet provided. Check the Linux guide for required development packages and verification scope.</div>
+    <h2>Save safety</h2>
+    <ul>
+      <li>Save in-game and close the emulator before updating.</li>
+      <li>Keep an untouched backup of your save file.</li>
+      <li>Prepare a new output folder rather than overwriting an older game folder.</li>
+      <li>Do not share a prepared game ZIP: it may contain your ROM and imported save.</li>
+    </ul>
+    <p>For the complete bilingual instructions, technical hashes and troubleshooting notes, read the <a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/INSTALL.md">repository installation guide</a>.</p>
+  </div>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner">
+  <p><strong>Water’s Edition</strong> is an independent fan project. It is not affiliated with Square Enix, Level-5 or Nintendo. Supply your own game dump and keep ROMs, saves and save states private.</p>
+  <div class="footer-links"><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition">Source</a><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/issues">Issues</a><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/blob/main/LICENSE.md">Terms</a></div>
+</div></footer>
+</body></html>
