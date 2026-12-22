@@ -10,7 +10,7 @@ The builder verifies the input hashes, checks the expected Build 126–129 image
 
 ## 2. Create a draft release and upload only the patch
 
-1. Merge the intended release commit into `main`, then create and push the version tag `vX.Y.Z` at that commit. The release workflow checks that the tag points to a commit already contained in the `main` commit selected when the workflow is started.
+1. Merge the intended release commit into `main`, then create and push the version tag `vX.Y.Z` at that commit. The release workflow requires the tag to point exactly to the `main` commit selected when the workflow is started.
 2. Create a **draft** GitHub Release for that tag.
 3. Attach exactly one locally verified `.xdelta` patch to the draft release, named exactly `waters-edition.xdelta`.
 4. Do not attach a `.nds` ROM, save, emulator state, extracted game data or any private input.
@@ -24,7 +24,7 @@ On the default `main` branch, open **Actions → Publish verified release → Ru
 - `tag`: the existing tag, for example `v0.11.5`.
 - `patch_sha256`: the exact 64-character SHA-256 printed by the local builder.
 
-The workflow first rebuilds both pinned Water emulators from the exact tagged `main` commit using the same real-build workflow used by CI. It then downloads those build artifacts, downloads the existing draft patch, checks its VCDIFF header and SHA-256 against the locally supplied value, and packages the versioned site and Linux setup toolkit. The release includes the DeSmuME GTK3 and melonDS 8 MiB Linux x86_64 archives, `SHA256SUMS.txt`, the site archive and Linux tools archive. The downloads page links to the latest emulator package assets. The workflow refuses to overwrite assets with existing names, generates release notes from the matching English section in `CHANGELOG.md` (falling back to GitHub-generated notes), and publishes the draft.
+The workflow first rebuilds both pinned Water emulators from the exact tagged `main` commit using the same real-build workflow used by CI. It then downloads those build artifacts, downloads the existing draft patch, checks its VCDIFF header and SHA-256 against the locally supplied value, builds the pinned browser-local WebAssembly patcher, and packages the versioned site (including the generated patcher) and Linux setup toolkit. The release includes the DeSmuME GTK3 and melonDS 8 MiB Linux x86_64 archives, `SHA256SUMS.txt`, the site archive and Linux tools archive. The downloads page links to the latest emulator package assets. The workflow refuses to overwrite assets with existing names, generates release notes from the matching English section in `CHANGELOG.md` (falling back to GitHub-generated notes), and publishes the draft.
 
 The Pages workflow also builds the browser-local xdelta patcher from pinned xdelta-wasm/xdelta3 source. It validates the clean-game, patch and patched-output SHA-256 values in the browser, and does not upload the user's ROM. The patcher currently targets the verified v0.11.4 patch and YDQP revision 0.
 
