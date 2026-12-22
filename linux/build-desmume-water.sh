@@ -106,6 +106,47 @@ if [[ -f "$desktop_file" ]]; then
     "$desktop_file"
 fi
 
+[[ -f "$source_dir/desmume/COPYING" ]] || {
+  echo "Upstream DeSmuME GPL license file is missing." >&2
+  exit 1
+}
+mkdir -p "$stage_dir/licenses"
+install -m 0644 "$source_dir/desmume/COPYING" \
+  "$stage_dir/licenses/DeSmuME-GPL-2.0-or-later.txt"
+install -m 0755 "$SCRIPT_DIR/launch-desmume.sh" "$stage_dir/launch-desmume.sh"
+install -m 0755 "$SCRIPT_DIR/setup-desmume.sh" "$stage_dir/setup-desmume.sh"
+
+cat > "$stage_dir/SOURCE-PROVENANCE.txt" <<PROVENANCE
+Emulator: DeSmuME Water GTK3
+Upstream repository: $REPO_URL
+Upstream tag: $RELEASE_TAG
+Upstream commit: $PINNED_COMMIT
+Water modification: $SCRIPT_DIR/desmume-water-debug-console.patch
+Water patch SHA-256: $(sha256sum "$patch_file" | awk '{print $1}')
+Build script: linux/build-desmume-water.sh
+Launcher: linux/launch-desmume.sh
+ROM preparation helper: linux/setup-desmume.sh
+License: GPL-2.0-or-later (licenses/DeSmuME-GPL-2.0-or-later.txt)
+Corresponding upstream source: https://github.com/TASEmulators/desmume/tree/$PINNED_COMMIT
+PROVENANCE
+
+cat > "$stage_dir/README-WATER.txt" <<'README'
+Water's Edition — dedicated DeSmuME GTK3 package
+
+This package contains the Water-modified DeSmuME executable and launch/setup
+helpers. It does not contain a game ROM, patch, BIOS, firmware or save file.
+
+To launch a game, place your privately prepared Water.nds beside this file and
+run ./launch-desmume.sh. The launcher keeps DeSmuME settings and saves in an
+isolated profile below .profile/.
+
+To prepare a game from a clean European dump, xdelta patch and this build:
+  ./setup-desmume.sh --rom CLEAN.nds --patch WATER.xdelta \
+    --emulator-build "$PWD" --output "$HOME/Games/Waters-Edition-DeSmuME"
+
+See SOURCE-PROVENANCE.txt and licenses/ for build provenance and license.
+README
+
 cat > "$stage_dir/BUILD-DESMUME-INFO.txt" <<INFO
 Water's Edition dedicated DeSmuME Linux build
 Upstream tag: $RELEASE_TAG
