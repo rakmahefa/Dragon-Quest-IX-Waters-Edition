@@ -12,17 +12,18 @@
       <a href="guides.html">Guides</a>
       <a href="changes.html">Changes</a>
       <a href="downloads.html" aria-current="page">Downloads</a>
+      <a href="prepare.html">Prepare ROM</a>
       <a class="lang-link" href="fr/downloads.html" lang="fr" hreflang="fr">Français</a>
     </nav>
   </div>
 </header>
 <main class="wrap">
-<header class="page-hero"><p class="eyebrow">Downloads</p><h1>Get the files.<br>Keep your game yours.</h1><p class="lede">Use this fork’s release page as the central place for future packages. Until the fork publishes its first release, the currently referenced game patch and HTML assistant remain on the original project’s v0.11.4 release.</p></header>
+<header class="page-hero"><p class="eyebrow">Downloads</p><h1>Get the files.<br>Keep your game yours.</h1><p class="lede">This fork builds Water-compatible DeSmuME and melonDS packages for Linux x86_64 in GitHub Actions. Versioned release packages will be published here; the currently verified v0.11.4 game patch remains an upstream reference until this fork publishes its own patch release.</p></header>
 <section class="content">
   <div class="grid">
-    <article class="card"><span class="pill">This repository</span><h3>Project releases</h3><p>Future versioned downloads for this fork will be listed here. No release asset has been published by this fork yet.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases">Open this fork’s releases →</a></article>
-    <article class="card"><span class="pill">Upstream reference</span><h3>Current reference files · v0.11.4</h3><p>The setup assistant and xdelta patch used by the current instructions are still supplied by Water’s original project. These are upstream files, not releases built by this fork.</p><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/tag/v0.11.4">Open upstream v0.11.4 →</a></article>
-    <article class="card"><span class="pill">Open source</span><h3>Build scripts and source</h3><p>Review the Linux emulator build scripts, memory-map patches, tests and the source used to modify the game.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition">Browse the repository →</a></article>
+    <article class="card"><span class="pill">This repository</span><h3>Water emulator packages</h3><p>Tagged releases will contain DeSmuME 0.9.13 GTK3 Water and melonDS 1.1 Water 8 MiB Linux x86_64 packages, with launchers, licenses and SHA-256 checksums. ARM64 will be listed only after native validation.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases">Open this fork’s releases →</a></article>
+    <article class="card"><span class="pill">Local browser tool</span><h3>Prepare your own ROM</h3><p>Use the browser patcher to check your own clean European game and apply the verified v0.11.4 xdelta patch locally. The ROM is never uploaded.</p><a href="prepare.html">Open local ROM preparation →</a></article>
+    <article class="card"><span class="pill">Upstream patch</span><h3>Verified game patch · v0.11.4</h3><p>Until this fork publishes its own patch asset, download the original project’s xdelta file. Its SHA-256 is checked by the local browser patcher.</p><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/DQIX-Waters-Edition-v0.11.4.xdelta">Download upstream v0.11.4 patch →</a></article>
   </div>
   <h2>What stays local</h2>
   <ul>
@@ -31,7 +32,7 @@
     <li>Battery saves, save states and emulator configuration.</li>
   </ul>
   <div class="callout"><strong>Never upload a ROM or save.</strong> The game ROM, player saves and save states must not be committed, attached to a release, uploaded to Pages or included in CI artifacts. Share the project page instead of a prepared game archive.</div>
-  <p>See the <a href="install.html">installation guide</a> for the correct emulator build and setup steps on your platform.</p>
+  <p>See the <a href="install.html">installation guide</a> for the emulator packages and local setup steps. Test-only Actions artifacts expire after 14 days; use versioned GitHub Releases for stable downloads.</p>
 </section>
 </main>
 <footer class="site-footer"><div class="wrap footer-inner">
