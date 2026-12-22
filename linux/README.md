@@ -19,8 +19,11 @@ Prepare Water.nds from your own clean European YDQP revision 0 dump and the publ
 ./linux/setup-desmume.sh \
   --rom /path/to/clean.nds \
   --patch /path/to/DQIX-Waters-Edition-v0.11.4.xdelta \
+  --save /path/to/Water.dsv \
   --output "$HOME/Games/Waters-Edition-DeSmuME"
 ~~~
+
+The `--save` argument is optional. It imports an existing DeSmuME `.dsv` save as `Water.dsv` into the isolated profile at `.profile/desmume/config/desmume/`. This matches DeSmuME 0.9.13's Linux XDG configuration path; the source save is left untouched. Leave the option out for a new game.
 
 Launch:
 
@@ -28,7 +31,7 @@ Launch:
 "$HOME/Games/Waters-Edition-DeSmuME/launch-desmume.sh"
 ~~~
 
-This installation redirects HOME and XDG_CONFIG_HOME/DATA_HOME/CACHE_HOME to a per-game profile. DeSmuME's Linux configuration, save files and savestates therefore remain separate from the user's normal profile. Flatpak is not handled by this launcher because its filesystem sandbox requires a separate wrapper and test pass.
+This installation redirects HOME and XDG_CONFIG_HOME/DATA_HOME/CACHE_HOME to a per-game profile. DeSmuME's Linux configuration, battery saves and savestates therefore remain separate from the user's normal profile. Flatpak is not handled by this launcher because its filesystem sandbox requires a separate wrapper and test pass.
 
 ## melonDS 1.1 — dedicated Water 8 MiB build
 
