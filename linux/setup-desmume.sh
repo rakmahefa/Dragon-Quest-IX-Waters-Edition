@@ -12,6 +12,7 @@ Usage:
 
 Options:
   --output DIR                  Output directory (default: ./Waters-Edition-Linux)
+  --save FILE                   Optional DeSmuME .dsv save to import as Water.dsv
   --expected-output-sha256 HASH Expected patched ROM SHA-256 (default: Build 129)
   --help                        Show this help
 
@@ -23,6 +24,7 @@ USAGE
 
 rom=""
 patch=""
+save=""
 output="./Waters-Edition-Linux"
 expected_output_sha256="$DEFAULT_OUTPUT_SHA256"
 
@@ -30,6 +32,7 @@ while (($#)); do
   case "$1" in
     --rom) (($# >= 2)) || { echo "Missing value for --rom" >&2; exit 2; }; rom="$2"; shift 2 ;;
     --patch) (($# >= 2)) || { echo "Missing value for --patch" >&2; exit 2; }; patch="$2"; shift 2 ;;
+    --save) (($# >= 2)) || { echo "Missing value for --save" >&2; exit 2; }; save="$2"; shift 2 ;;
     --output) (($# >= 2)) || { echo "Missing value for --output" >&2; exit 2; }; output="$2"; shift 2 ;;
     --expected-output-sha256) (($# >= 2)) || { echo "Missing value for --expected-output-sha256" >&2; exit 2; }; expected_output_sha256="$2"; shift 2 ;;
     --help|-h) usage; exit 0 ;;
@@ -40,6 +43,10 @@ done
 [[ -n "$rom" && -n "$patch" ]] || { usage >&2; exit 2; }
 [[ -f "$rom" && -r "$rom" ]] || { echo "ROM not found or unreadable: $rom" >&2; exit 1; }
 [[ -f "$patch" && -r "$patch" ]] || { echo "Patch not found or unreadable: $patch" >&2; exit 1; }
+if [[ -n "$save" ]]; then
+  [[ -f "$save" && -r "$save" ]] || { echo "Save file not found or unreadable: $save" >&2; exit 1; }
+  save="$(realpath -- "$save")"
+fi
 [[ "$expected_output_sha256" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "Invalid expected SHA-256" >&2; exit 2; }
 command -v xdelta3 >/dev/null 2>&1 || { echo "xdelta3 is required (install it with your distribution package manager)." >&2; exit 1; }
 command -v sha256sum >/dev/null 2>&1 || { echo "sha256sum is required." >&2; exit 1; }
@@ -79,7 +86,13 @@ Patched game SHA-256: $actual_output_sha256
 Patch SHA-256: $(sha256sum -- "$patch" | awk '{print $1}')
 Original clean ROM SHA-256: $actual_rom_sha256
 Emulator: DeSmuME (installed separately)
+Imported save: $([[ -n "$save" ]] && printf 'yes' || printf 'no')
 INFO
+if [[ -n "$save" ]]; then
+  # On Linux, DeSmuME's default battery path is under
+  # g_get_user_config_dir()/desmume, controlled by XDG_CONFIG_HOME.
+  install -D -m 0644 "$save" "$tmp_dir/.profile/desmume/config/desmume/Water.dsv"
+fi
 
 mv -- "$tmp_dir" "$output"
 trap - EXIT
