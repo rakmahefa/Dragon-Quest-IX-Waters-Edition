@@ -13,7 +13,7 @@ Make a Mage who hits harder with a sword thanks to an Armamentalist’s magic. P
 <p align="center"><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.0/Waters-Edition-v0.11.0-Trailer-EN.mp4"><img src="media/dual-vocations.gif" width="720" alt="Trailer preview with six vocation pairs, battle commands, Kazap and two EXP bars"></a></p>
 <p align="center"><strong><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.0/Waters-Edition-v0.11.0-Trailer-EN.mp4">Download the full trailer</a></strong>　·　English　·　1080p　·　MP4　·　1 min 59 s</p>
 
-**[Windows setup assistant](https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/Waters-Edition-Setup-v0.11.4.html)** · The downloadable HTML assistant remains Windows-only. Linux users can follow the [Linux installation guide](linux/README.md) to build the dedicated DeSmuME GTK2 binary with the Water debug-console profile, or the dedicated melonDS 8 MiB source build. [Full setup guide →](INSTALL.md#english)
+**[Windows setup assistant](https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/Waters-Edition-Setup-v0.11.4.html)** · The downloadable HTML assistant remains Windows-only. Linux users can follow the [Linux installation guide](linux/README.md) to build the dedicated DeSmuME GTK3 binary with the Water debug-console profile, or the dedicated melonDS 8 MiB source build. [Full setup guide →](INSTALL.md#english)
 
 **New in Build 129 · Dynamic difficulty.** Travel light or bring all six. From Stornway onward, enemies adapt to your party size at the start of each battle. [See the four tiers](#battles-and-loot)
 
