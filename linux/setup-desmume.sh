@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+DEFAULT_ROM_SHA256="f305494b1059b2bea0b253777f660018b4cc5e74c43ac422732de6bbe7a63b1f"
+DEFAULT_OUTPUT_SHA256="cb46efdd8df4cc66e914101937a70bed1a8068fec10de6bfd9642895b7d46d66"
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  setup-desmume.sh --rom CLEAN.nds --patch WATER.xdelta [options]
+
+Options:
+  --output DIR                  Output directory (default: ./Waters-Edition-Linux)
+  --expected-output-sha256 HASH Expected patched ROM SHA-256 (default: Build 129)
+  --help                        Show this help
+
+The clean input must be the European YDQP revision 0 dump used by the project.
+The ROM and patch remain in their original locations; only the patched game and
+launcher are copied to the output directory.
+USAGE
+}
+
+rom=""
+patch=""
+output="./Waters-Edition-Linux"
+expected_output_sha256="$DEFAULT_OUTPUT_SHA256"
+
+while (($#)); do
+  case "$1" in
+    --rom) (($# >= 2)) || { echo "Missing value for --rom" >&2; exit 2; }; rom="$2"; shift 2 ;;
+    --patch) (($# >= 2)) || { echo "Missing value for --patch" >&2; exit 2; }; patch="$2"; shift 2 ;;
+    --output) (($# >= 2)) || { echo "Missing value for --output" >&2; exit 2; }; output="$2"; shift 2 ;;
+    --expected-output-sha256) (($# >= 2)) || { echo "Missing value for --expected-output-sha256" >&2; exit 2; }; expected_output_sha256="$2"; shift 2 ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+[[ -n "$rom" && -n "$patch" ]] || { usage >&2; exit 2; }
+[[ -f "$rom" && -r "$rom" ]] || { echo "ROM not found or unreadable: $rom" >&2; exit 1; }
+[[ -f "$patch" && -r "$patch" ]] || { echo "Patch not found or unreadable: $patch" >&2; exit 1; }
+[[ "$expected_output_sha256" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "Invalid expected SHA-256" >&2; exit 2; }
+command -v xdelta3 >/dev/null 2>&1 || { echo "xdelta3 is required (install it with your distribution package manager)." >&2; exit 1; }
+command -v sha256sum >/dev/null 2>&1 || { echo "sha256sum is required." >&2; exit 1; }
+
+rom="$(realpath -- "$rom")"
+patch="$(realpath -- "$patch")"
+output="$(realpath -m -- "$output")"
+[[ ! -e "$output" ]] || { echo "Output already exists; refusing to overwrite: $output" >&2; exit 1; }
+
+actual_rom_sha256="$(sha256sum -- "$rom" | awk '{print $1}')"
+if [[ "$actual_rom_sha256" != "$DEFAULT_ROM_SHA256" ]]; then
+  echo "Unexpected clean ROM SHA-256." >&2
+  echo "Expected: $DEFAULT_ROM_SHA256" >&2
+  echo "Actual:   $actual_rom_sha256" >&2
+  exit 1
+fi
+
+output_parent="$(dirname -- "$output")"
+mkdir -p -- "$output_parent"
+tmp_dir="$(mktemp -d "${output}.tmp.XXXXXX")"
+cleanup() { rm -rf -- "$tmp_dir"; }
+trap cleanup EXIT
+
+xdelta3 -d -s "$rom" "$patch" "$tmp_dir/Water.nds"
+actual_output_sha256="$(sha256sum -- "$tmp_dir/Water.nds" | awk '{print $1}')"
+if [[ "$actual_output_sha256" != "${expected_output_sha256,,}" ]]; then
+  echo "Patched ROM SHA-256 does not match the expected build." >&2
+  echo "Expected: ${expected_output_sha256,,}" >&2
+  echo "Actual:   $actual_output_sha256" >&2
+  exit 1
+fi
+
+install -m 0755 "$SCRIPT_DIR/launch-desmume.sh" "$tmp_dir/launch-desmume.sh"
+cat > "$tmp_dir/BUILD-INFO.txt" <<INFO
+Water's Edition Linux setup
+Patched game SHA-256: $actual_output_sha256
+Patch SHA-256: $(sha256sum -- "$patch" | awk '{print $1}')
+Original clean ROM SHA-256: $actual_rom_sha256
+Emulator: DeSmuME (installed separately)
+INFO
+
+mv -- "$tmp_dir" "$output"
+trap - EXIT
+printf 'Prepared Water.nds in: %s\n' "$output"
+printf 'Launch with: %q\n' "$output/launch-desmume.sh"
+printf 'The original ROM and patch were not copied. Keep the resulting game private.\n'

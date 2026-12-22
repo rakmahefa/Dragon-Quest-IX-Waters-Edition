@@ -6,6 +6,10 @@
 
 **Windows x64 · [Download the setup assistant](https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/Waters-Edition-Setup-v0.11.4.html)**
 
+**Linux · initial support (DeSmuME only)** — The first Linux preparation and launcher scripts are available in the [Linux setup guide](linux/README.md). This path requires a native DeSmuME 0.9.13 installation and `xdelta3`. It is a preliminary port, not yet a replacement for the Windows setup assistant.
+
+**Linux melonDS status** — Not supported yet. The upstream Linux melonDS 1.1 build does not expose the Debug Console profile used by this mod. Do not use the stock Linux build with Water.nds until the emulator-side 8 MiB modification has been ported and tested.
+
 **Updating from Build 128 or earlier?** Build 129 adds [dynamic difficulty](CHANGELOG.md#enemy-balance). Start with your original European game, import a backup of your in-game save and extract into a new folder. Choose **Continue** to pick up where you left off. The new rules apply from the next battle.
 
 Choose either column. Both use the same game patch and **8 MiB** of emulated RAM. The HTML file runs locally in Chrome or Edge and includes the patch. Your game and save stay on your computer.
@@ -45,6 +49,10 @@ Download the [xdelta and SHA256SUMS.txt](https://github.com/Water130/Dragon-Ques
 ## Français
 
 **Windows x64 · [Télécharger l’assistant](https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/Waters-Edition-Setup-v0.11.4.html)**
+
+**Linux · prise en charge initiale (DeSmuME uniquement)** — Les premiers scripts de préparation et de lancement Linux sont disponibles dans le [guide Linux](linux/README.md). Cette méthode nécessite une installation native de DeSmuME 0.9.13 et `xdelta3`. Il s’agit d’un portage préliminaire, pas encore d’un remplacement de l’assistant Windows.
+
+**État de melonDS sous Linux** — Pas encore pris en charge. La version Linux officielle de melonDS 1.1 n’expose pas le profil Debug Console utilisé par ce mod. N’utilise pas la version Linux standard avec Water.nds tant que la modification mémoire de 8 Mio de l’émulateur n’a pas été portée et testée.
 
 **Tu viens de la v128 ou d’une version antérieure ?** La v129 ajoute la [difficulté dynamique](CHANGELOG.md#équilibrage-des-ennemis). Repars du jeu européen d’origine, importe une copie de ton journal et extrais le résultat dans un nouveau dossier. Choisis **Continuer** pour reprendre ta partie. Les nouvelles règles s’appliquent dès le prochain combat.
 
