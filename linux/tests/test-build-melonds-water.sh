@@ -35,6 +35,7 @@ set -Eeuo pipefail
 if [[ "$1" == "clone" ]]; then
   dest="${@: -1}"
   mkdir -p "$dest/src"
+printf "GNU GENERAL PUBLIC LICENSE Version 3\n" > "$dest/LICENSE"
   cp "$FAKE_FIXTURE_DIR/NDS.cpp" "$dest/src/NDS.cpp"
   cp "$FAKE_FIXTURE_DIR/NDS.h" "$dest/src/NDS.h"
   cp "$FAKE_FIXTURE_DIR/ARMJIT_Memory.cpp" "$dest/src/ARMJIT_Memory.cpp"
@@ -105,6 +106,9 @@ grep -Fq 'ConsoleType = 0' "$TMP/Waters-Edition-melonDS/bin/portable/melonDS.tom
 grep -Fq 'Renderer = 0' "$TMP/Waters-Edition-melonDS/bin/portable/melonDS.toml"
 grep -Fq 'Exec=melonDS-water' "$TMP/Waters-Edition-melonDS/share/applications/net.kuribo64.melonDS.desktop"
 grep -Fq 'JIT: disabled at compile time' "$TMP/Waters-Edition-melonDS/BUILD-MELONDS-INFO.txt"
+[[ -x "$TMP/Waters-Edition-melonDS/setup-melonds-game.sh" ]]
+grep -Fq 'melonDS-GPL-3.0-or-later.txt' "$TMP/Waters-Edition-melonDS/SOURCE-PROVENANCE.txt"
+test -s "$TMP/Waters-Edition-melonDS/licenses/melonDS-GPL-3.0-or-later.txt"
 [[ "$(basename -- "$(cat "$TMP/cmake-prefix")")" == "stage" ]] || {
   echo "The CMake install prefix did not point at the staging directory." >&2; exit 1;
 }
