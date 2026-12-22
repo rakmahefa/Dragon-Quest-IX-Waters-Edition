@@ -6,9 +6,9 @@
 
 **Windows x64 · [Download the setup assistant](https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/Waters-Edition-Setup-v0.11.4.html)**
 
-**Linux · initial support (DeSmuME only)** — The first Linux preparation and launcher scripts are available in the [Linux setup guide](linux/README.md). This path requires a native DeSmuME 0.9.13 installation and `xdelta3`. It is a preliminary port, not yet a replacement for the Windows setup assistant.
+**Linux · initial support (DeSmuME and dedicated melonDS build)** — The first Linux preparation and launcher scripts are available in the [Linux setup guide](linux/README.md). This path requires a native DeSmuME 0.9.13 installation and `xdelta3`. It is a preliminary port, not yet a replacement for the Windows setup assistant.
 
-**Linux melonDS status** — Not supported yet. The upstream Linux melonDS 1.1 build does not expose the Debug Console profile used by this mod. Do not use the stock Linux build with Water.nds until the emulator-side 8 MiB modification has been ported and tested.
+**Linux melonDS · dedicated Water 8 MiB build** — A source-build script compiles a pinned melonDS 1.1 revision with the DS main-RAM mask extended to 8 MiB and JIT disabled at compile time. Use the [Linux build and installation guide](linux/README.md). Do not use the stock upstream Linux binary with Water.nds; it retains the standard 4 MiB DS memory mask. The source patch and build recipe are included in this repository.
 
 **Updating from Build 128 or earlier?** Build 129 adds [dynamic difficulty](CHANGELOG.md#enemy-balance). Start with your original European game, import a backup of your in-game save and extract into a new folder. Choose **Continue** to pick up where you left off. The new rules apply from the next battle.
 
@@ -50,9 +50,9 @@ Download the [xdelta and SHA256SUMS.txt](https://github.com/Water130/Dragon-Ques
 
 **Windows x64 · [Télécharger l’assistant](https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/Waters-Edition-Setup-v0.11.4.html)**
 
-**Linux · prise en charge initiale (DeSmuME uniquement)** — Les premiers scripts de préparation et de lancement Linux sont disponibles dans le [guide Linux](linux/README.md). Cette méthode nécessite une installation native de DeSmuME 0.9.13 et `xdelta3`. Il s’agit d’un portage préliminaire, pas encore d’un remplacement de l’assistant Windows.
+**Linux · prise en charge initiale (DeSmuME et compilation melonDS dédiée)** — Les premiers scripts de préparation et de lancement Linux sont disponibles dans le [guide Linux](linux/README.md). Cette méthode nécessite une installation native de DeSmuME 0.9.13 et `xdelta3`. Il s’agit d’un portage préliminaire, pas encore d’un remplacement de l’assistant Windows.
 
-**État de melonDS sous Linux** — Pas encore pris en charge. La version Linux officielle de melonDS 1.1 n’expose pas le profil Debug Console utilisé par ce mod. N’utilise pas la version Linux standard avec Water.nds tant que la modification mémoire de 8 Mio de l’émulateur n’a pas été portée et testée.
+**melonDS sous Linux · compilation Water 8 Mio dédiée** — Un script compile une révision figée de melonDS 1.1 avec un masque de mémoire principale DS étendu à 8 Mio et le JIT désactivé à la compilation. Consulte le [guide de compilation et d’installation Linux](linux/README.md). N’utilise pas le binaire Linux standard de melonDS avec Water.nds : il conserve la mémoire DS standard de 4 Mio. Le correctif source et la procédure de compilation sont inclus dans ce dépôt.
 
 **Tu viens de la v128 ou d’une version antérieure ?** La v129 ajoute la [difficulté dynamique](CHANGELOG.md#équilibrage-des-ennemis). Repars du jeu européen d’origine, importe une copie de ton journal et extrais le résultat dans un nouveau dossier. Choisis **Continuer** pour reprendre ta partie. Les nouvelles règles s’appliquent dès le prochain combat.
 
