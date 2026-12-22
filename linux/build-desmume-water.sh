@@ -124,4 +124,3 @@ rm -rf -- "$tmp_root"
 
 printf 'Built dedicated DeSmuME in: %s\n' "$output"
 printf 'Pass this directory to setup-desmume.sh with --emulator-build.\n'
-USAGE
