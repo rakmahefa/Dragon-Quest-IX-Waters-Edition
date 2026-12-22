@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DEFAULT_ROM_SHA256="f305494b1059b2bea0b253777f660018b4cc5e74c43ac422732de6bbe7a63b1f"
 DEFAULT_OUTPUT_SHA256="cb46efdd8df4cc66e914101937a70bed1a8068fec10de6bfd9642895b7d46d66"
 
@@ -74,15 +74,15 @@ fi
 
 output_parent="$(dirname -- "$output")"
 mkdir -p -- "$output_parent"
-tmp_dir="$(mktemp -d "\${output}.tmp.XXXXXX")"
+tmp_dir="$(mktemp -d "${output}.tmp.XXXXXX")"
 cleanup() { rm -rf -- "$tmp_dir"; }
 trap cleanup EXIT
 
 xdelta3 -d -s "$rom" "$patch" "$tmp_dir/Water.nds"
 actual_output_sha256="$(sha256sum -- "$tmp_dir/Water.nds" | awk '{print $1}')"
-if [[ "$actual_output_sha256" != "\${expected_output_sha256,,}" ]]; then
+if [[ "$actual_output_sha256" != "${expected_output_sha256,,}" ]]; then
   echo "Patched ROM SHA-256 does not match the expected build." >&2
-  echo "Expected: \${expected_output_sha256,,}" >&2
+  echo "Expected: ${expected_output_sha256,,}" >&2
   echo "Actual:   $actual_output_sha256" >&2
   exit 1
 fi
