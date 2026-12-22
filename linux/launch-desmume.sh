@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
-GAME_FILE="\${1:-$SCRIPT_DIR/Water.nds}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+GAME_FILE="${1:-$SCRIPT_DIR/Water.nds}"
 EMULATOR="$SCRIPT_DIR/bin/desmume-water"
 
 if [[ ! -f "$GAME_FILE" ]]; then
@@ -19,7 +19,7 @@ if [[ ! -x "$EMULATOR" ]]; then
   exit 1
 fi
 
-profile_dir="\${WATERS_PROFILE_DIR:-$SCRIPT_DIR/.profile/desmume}"
+profile_dir="${WATERS_PROFILE_DIR:-$SCRIPT_DIR/.profile/desmume}"
 mkdir -p -- "$profile_dir/home" "$profile_dir/config" "$profile_dir/data" "$profile_dir/cache"
 mkdir -p -- "$profile_dir/config/desmume"
 
