@@ -23,27 +23,9 @@ cat > "$TMP/fake-bin/git" <<'FAKEGIT'
 set -Eeuo pipefail
 if [[ "$1" == "clone" ]]; then
   dest="${@: -1}"
-  mkdir -p "$dest/desmume/src/frontend/posix/gtk2"
+  mkdir -p "$dest/desmume/src/frontend/posix/gtk"
   /usr/bin/git -C "$dest" init -q
-  cp "$FAKE_FIXTURE_DIR/main.cpp" "$dest/desmume/src/frontend/posix/gtk2/main.cpp"
-  cat > "$dest/desmume/src/frontend/posix/autogen.sh" <<'AUTOGEN'
-#!/usr/bin/env bash
-exit 0
-AUTOGEN
-  cat > "$dest/desmume/src/frontend/posix/configure" <<'CONFIGURE'
-#!/usr/bin/env bash
-set -Eeuo pipefail
-for arg in "$@"; do
-  case "$arg" in
-    --prefix=*) printf '%s\n' "${arg#--prefix=}" > "$FAKE_PREFIX_FILE" ;;
-  esac
-done
-grep -Fq 'CommonSettings.DebugConsole = true;' gtk2/main.cpp || {
-  echo "Configure ran before the Water debug-console patch was applied." >&2
-  exit 1
-}
-CONFIGURE
-  chmod +x "$dest/desmume/src/frontend/posix/autogen.sh" "$dest/desmume/src/frontend/posix/configure"
+  cp "$FAKE_FIXTURE_DIR/main.cpp" "$dest/desmume/src/frontend/posix/gtk/main.cpp"
   exit 0
 fi
 if [[ "$1" == "-C" ]]; then
@@ -63,32 +45,62 @@ FAKEGIT
 
 cat > "$TMP/fake-bin/pkg-config" <<'PKG'
 #!/usr/bin/env bash
-exit 0
+if [[ "$1" == "--atleast-version=3.24" && "$2" == "gtk+-3.0" ]]; then
+  exit 0
+fi
+exit 1
 PKG
-cat > "$TMP/fake-bin/sdl2-config" <<'SDL'
-#!/usr/bin/env bash
-exit 0
-SDL
-cat > "$TMP/fake-bin/autoreconf" <<'AUTORECONF'
-#!/usr/bin/env bash
-exit 0
-AUTORECONF
-cat > "$TMP/fake-bin/make" <<'MAKE'
+
+cat > "$TMP/fake-bin/meson" <<'MESON'
 #!/usr/bin/env bash
 set -Eeuo pipefail
-for arg in "$@"; do
-  if [[ "$arg" == "install" ]]; then
+case "$1" in
+  setup)
+    build_dir="$2"
+    source_dir="$3"
+    shift 3
+    prefix=""
+    gtk_seen=false
+    cli_disabled=false
+    while (($#)); do
+      case "$1" in
+        --prefix) prefix="$2"; shift 2 ;;
+        -Dfrontend-gtk=true) gtk_seen=true; shift ;;
+        -Dfrontend-cli=false) cli_disabled=true; shift ;;
+        *) echo "Unexpected Meson setup option: $1" >&2; exit 91 ;;
+      esac
+    done
+    [[ -n "$prefix" && "$gtk_seen" == true && "$cli_disabled" == true ]] || {
+      echo "Meson was not configured for the GTK3-only build." >&2; exit 1;
+    }
+    grep -Fq 'CommonSettings.DebugConsole = true;' "$source_dir/gtk/main.cpp" || {
+      echo "Meson setup ran before the GTK3 Water patch was applied." >&2; exit 1;
+    }
+    mkdir -p "$build_dir"
+    printf '%s\n' "$prefix" > "$FAKE_PREFIX_FILE"
+    ;;
+  compile)
+    [[ "$2" == "-C" && -d "$3" ]] || exit 1
+    ;;
+  install)
+    [[ "$2" == "-C" && -d "$3" ]] || exit 1
     prefix="$(cat "$FAKE_PREFIX_FILE")"
-    [[ -n "$prefix" ]] || { echo "configure prefix was not passed" >&2; exit 1; }
     mkdir -p "$prefix/bin" "$prefix/share/applications"
     printf '#!/usr/bin/env bash\nexit 0\n' > "$prefix/bin/desmume"
     chmod +x "$prefix/bin/desmume"
-    printf '[Desktop Entry]\nExec=desmume\n' > "$prefix/share/applications/desmume.desktop"
-    exit 0
-  fi
-done
+    printf '[Desktop Entry]\nTryExec=desmume\nExec=desmume\n' > "$prefix/share/applications/org.desmume.DeSmuME.desktop"
+    ;;
+  *)
+    echo "Unexpected fake meson invocation: $*" >&2
+    exit 92
+    ;;
+esac
+MESON
+
+cat > "$TMP/fake-bin/ninja" <<'NINJA'
+#!/usr/bin/env bash
 exit 0
-MAKE
+NINJA
 chmod +x "$TMP/fake-bin/"*
 
 FAKE_FIXTURE_DIR="$TMP/fixtures" \
@@ -97,12 +109,15 @@ PATH="$TMP/fake-bin:$PATH" \
   "$ROOT/build-desmume-water.sh" --output "$TMP/DeSmuME-Water"
 
 [[ -x "$TMP/DeSmuME-Water/bin/desmume-water" ]] || {
-  echo "Dedicated DeSmuME executable was not staged." >&2; exit 1;
+  echo "Dedicated DeSmuME GTK3 executable was not staged." >&2; exit 1;
 }
-grep -Fq 'Exec=desmume-water' "$TMP/DeSmuME-Water/share/applications/desmume.desktop"
+grep -Fq 'TryExec=desmume-water' "$TMP/DeSmuME-Water/share/applications/org.desmume.DeSmuME.desktop"
+grep -Fq 'Exec=desmume-water' "$TMP/DeSmuME-Water/share/applications/org.desmume.DeSmuME.desktop"
+grep -Fq 'Frontend: native GTK3 (Meson)' "$TMP/DeSmuME-Water/BUILD-DESMUME-INFO.txt"
 grep -Fq 'Debug console: enabled' "$TMP/DeSmuME-Water/BUILD-DESMUME-INFO.txt"
 [[ "$(basename -- "$(cat "$TMP/prefix")")" == "stage" ]] || {
-  echo "DeSmuME configure did not receive the staging prefix." >&2; exit 1;
+  echo "Meson did not receive the staging prefix." >&2; exit 1;
 }
 
-printf 'DeSmuME build orchestration test passed (Git/configure/make mocked).\n'
+printf 'DeSmuME GTK3 build orchestration test passed (Git/Meson mocked).\n'
+USAGE
