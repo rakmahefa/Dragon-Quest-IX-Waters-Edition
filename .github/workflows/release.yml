@@ -61,8 +61,8 @@ jobs:
 
           git fetch origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
           tag_commit="$(git rev-parse "${RELEASE_TAG}^{commit}")"
-          git merge-base --is-ancestor "${tag_commit}" "${GITHUB_SHA}" || {
-            echo "The requested tag must point to a commit already contained in main." >&2
+          [[ "${tag_commit}" == "${GITHUB_SHA}" ]] || {
+            echo "The requested tag must point exactly to the main commit selected for this release." >&2
             exit 1
           }
 
@@ -148,8 +148,8 @@ jobs:
           melonds_build_archive="$(find "${melonds_source}" -maxdepth 1 -type f -name 'waters-edition-melonds-1.1-8mib-linux-x86_64-*.tar.gz' -print -quit)"
           [[ -n "${desmume_build_archive}" && -f "${desmume_build_archive}" ]]
           [[ -n "${melonds_build_archive}" && -f "${melonds_build_archive}" ]]
-          desmume_release="waters-edition-${RELEASE_TAG}-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"
-          melonds_release="waters-edition-${RELEASE_TAG}-melonds-1.1-8mib-linux-x86_64.tar.gz"
+          desmume_release="waters-edition-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"
+          melonds_release="waters-edition-melonds-1.1-8mib-linux-x86_64.tar.gz"
           cp -- "${desmume_build_archive}" "dist/${desmume_release}"
           cp -- "${melonds_build_archive}" "dist/${melonds_release}"
 
@@ -169,13 +169,13 @@ jobs:
         run: |
           set -Eeuo pipefail
           release_assets="$(gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name')"
-          for asset in             "waters-edition-${RELEASE_TAG}-site.tar.gz"             "waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "waters-edition-${RELEASE_TAG}-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"             "waters-edition-${RELEASE_TAG}-melonds-1.1-8mib-linux-x86_64.tar.gz"             "SHA256SUMS.txt"; do
+          for asset in             "waters-edition-${RELEASE_TAG}-site.tar.gz"             "waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "waters-edition-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"             "waters-edition-melonds-1.1-8mib-linux-x86_64.tar.gz"             "SHA256SUMS.txt"; do
             if grep -Fxq -- "${asset}" <<<"${release_assets}"; then
               echo "Refusing to replace existing release asset: ${asset}" >&2
               exit 1
             fi
           done
-          gh release upload "${RELEASE_TAG}"             "dist/waters-edition-${RELEASE_TAG}-site.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-melonds-1.1-8mib-linux-x86_64.tar.gz"             "dist/SHA256SUMS.txt"             --repo "${GITHUB_REPOSITORY}"
+          gh release upload "${RELEASE_TAG}"             "dist/waters-edition-${RELEASE_TAG}-site.tar.gz"             "dist/waters-edition-${RELEASE_TAG}-linux-tools.tar.gz"             "dist/waters-edition-desmume-0.9.13-gtk3-linux-x86_64.tar.gz"             "dist/waters-edition-melonds-1.1-8mib-linux-x86_64.tar.gz"             "dist/SHA256SUMS.txt"             --repo "${GITHUB_REPOSITORY}"
 
       - name: Publish the verified draft release
         env:
