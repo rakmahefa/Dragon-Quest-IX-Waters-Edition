@@ -12,22 +12,23 @@
       <a href="guides.html">Guides</a>
       <a href="changes.html">Nouveautés</a>
       <a href="downloads.html" aria-current="page">Téléchargements</a>
+      <a href="prepare.html">Préparer la ROM</a>
       <a class="lang-link" href="../downloads.html" lang="en" hreflang="en">English</a>
     </nav>
   </div>
 </header>
 <main class="wrap">
-<header class="page-hero"><p class="eyebrow">Téléchargements</p><h1>Récupère les fichiers.<br>Garde ton jeu chez toi.</h1><p class="lede">La page des releases de ce fork centralisera les futurs paquets. En attendant sa première release, l’assistant HTML et le patch xdelta v0.11.4 de référence restent hébergés par le projet original de Water.</p></header>
+<header class="page-hero"><p class="eyebrow">Téléchargements</p><h1>Récupère les fichiers.<br>Garde ton jeu chez toi.</h1><p class="lede">Ce fork compile les paquets Water de DeSmuME et melonDS pour Linux x86_64 dans GitHub Actions. Les paquets versionnés seront publiés ici ; le patch de jeu v0.11.4 reste une référence amont jusqu’à la publication d’un patch propre à ce fork.</p></header>
 <section class="content">
   <div class="grid">
-    <article class="card"><span class="pill">Ce dépôt</span><h3>Releases du projet</h3><p>Les futurs téléchargements versionnés de ce fork seront publiés ici. Aucune release n’a encore été publiée par ce dépôt.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases">Ouvrir les releases de ce fork →</a></article>
-    <article class="card"><span class="pill">Référence amont</span><h3>Fichiers de référence · v0.11.4</h3><p>L’assistant d’installation et le patch xdelta utilisés par les instructions actuelles sont toujours fournis par le projet original de Water. Ce ne sont pas des artefacts publiés par ce fork.</p><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/tag/v0.11.4">Ouvrir la release amont v0.11.4 →</a></article>
-    <article class="card"><span class="pill">Open source</span><h3>Scripts et code source</h3><p>Consulte les scripts de compilation Linux, les correctifs de mémoire, les tests et le code utilisé pour modifier le jeu.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition">Parcourir le dépôt →</a></article>
+    <article class="card"><span class="pill">Ce dépôt</span><h3>Paquets des émulateurs Water</h3><p>Les releases par tag contiendront DeSmuME 0.9.13 GTK3 Water et melonDS 1.1 Water 8 Mio pour Linux x86_64, avec lanceurs, licences et sommes SHA-256. ARM64 ne sera annoncé qu’après validation native.</p><a href="https://github.com/rakmahefa/Dragon-Quest-IX-Waters-Edition/releases">Ouvrir les releases de ce fork →</a></article>
+    <article class="card"><span class="pill">Outil local</span><h3>Préparer ta propre ROM</h3><p>Le patcher navigateur vérifie ta copie européenne propre et applique localement le patch xdelta v0.11.4. La ROM n’est jamais téléversée.</p><a href="prepare.html">Ouvrir la préparation locale →</a></article>
+    <article class="card"><span class="pill">Patch amont</span><h3>Patch du jeu vérifié · v0.11.4</h3><p>En attendant un patch publié par ce fork, télécharge le fichier xdelta du projet original. Son SHA-256 est vérifié par le patcher local.</p><a href="https://github.com/Water130/Dragon-Quest-IX-Waters-Edition/releases/download/v0.11.4/DQIX-Waters-Edition-v0.11.4.xdelta">Télécharger le patch amont v0.11.4 →</a></article>
   </div>
   <h2>Ce qui reste sur ta machine</h2>
   <ul><li>Ta copie européenne d’origine du jeu.</li><li>Les fichiers préparés et toute sauvegarde importée dans un dossier local.</li><li>Les sauvegardes batterie, états instantanés et configurations des émulateurs.</li></ul>
   <div class="callout"><strong>Ne téléverse jamais une ROM ou une sauvegarde.</strong> Le jeu, les sauvegardes et les états instantanés ne doivent pas être commités, joints à une release, téléversés sur Pages ou inclus dans les artefacts CI. Partage la page du projet plutôt qu’une archive de jeu préparée.</div>
-  <p>Consulte le <a href="install.html">guide d’installation</a> pour choisir la bonne compilation de l’émulateur et suivre les étapes adaptées à ta plateforme.</p>
+  <p>Consulte le <a href="install.html">guide d’installation</a> pour les paquets d’émulateurs et la préparation locale. Les artefacts Actions de test expirent après 14 jours ; utilise les GitHub Releases pour les téléchargements durables.</p>
 </section>
 </main>
 <footer class="site-footer"><div class="wrap footer-inner">
