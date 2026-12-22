@@ -25,7 +25,18 @@ async function main() {
   try {
     const page = await browser.newPage();
     page.on("pageerror", error => {
-      process.stderr.write("Browser page error: " + error.message + "\n");
+      process.stderr.write("Browser page error: " + error.stack + "\n");
+    });
+    page.on("console", message => {
+      process.stderr.write("Browser console [" + message.type() + "]: " + message.text() + "\n");
+    });
+    page.on("requestfailed", request => {
+      process.stderr.write("Browser request failed: " + request.url() + " " + request.failure()?.errorText + "\n");
+    });
+    page.on("worker", worker => {
+      worker.on("console", message => {
+        process.stderr.write("Worker console [" + message.type() + "]: " + message.text() + "\n");
+      });
     });
 
     const response = await page.goto(
@@ -60,7 +71,14 @@ async function main() {
           reject(new Error(message));
         };
 
-        worker.onerror = event => fail(event.message || "WebAssembly worker error");
+        worker.onerror = event => fail("Worker error: " + JSON.stringify({
+          message: event.message,
+          filename: event.filename,
+          lineno: event.lineno,
+          colno: event.colno,
+          error: event.error ? String(event.error) : null
+        }));
+        worker.onmessageerror = event => fail("Worker message error: " + String(event));
         worker.onmessage = async event => {
           const data = event.data;
           if (!data) return;
